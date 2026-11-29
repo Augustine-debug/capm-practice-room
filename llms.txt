@@ -1,0 +1,19 @@
+# CAPM Practice Room
+
+> A free web app for practising the PMI Certified Associate in Project Management (CAPM) exam. No sign-up, no ads. Not affiliated with PMI.
+
+- App: https://capm-practice-room.vercel.app/
+- Source code and docs: https://github.com/Augustine-debug/capm-practice-room
+
+## Features
+
+- 150-question timed mock exam, weighted by domain like the CAPM Exam Content Outline (ECO) 2023, with a 3-hour timer and the optional break after question 75
+- 396 practice questions with explanations in English and Vietnamese, tagged by domain, ECO task and difficulty
+- Practice by domain with instant feedback; retry missed questions
+- 69 flashcards for key CAPM terms
+- Results by domain and difficulty; history saved only in the browser
+- Light and dark mode; works on phones
+
+## Content
+
+Questions are original or openly licensed (CC BY-NC-SA 4.0 and CC BY-NC 4.0). The app contains no real exam questions.

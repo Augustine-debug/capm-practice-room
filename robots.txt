@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://capm-practice-room.vercel.app/sitemap.xml
