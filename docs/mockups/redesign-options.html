@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAPM redesign options</title>
+<meta name="claude:search" content="Interactive mockup comparing three redesign directions for a CAPM exam practice web app: a kanban board in cobalt with sticky notes, a white test paper with a yellow highlighter, and a plum study dashboard with pink. Each direction shows the home, question, flashcard and results screens, in light and dark, at desktop and phone width.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* ---------- mockup shell (not part of the design) ---------- */
+:root{color-scheme:light dark;--sbg:light-dark(#fff,#161616);--sink:light-dark(#161616,#f2f2f2);--smut:light-dark(#5c5c5c,#b0b0b0);--sline:light-dark(#d9d9d9,#3a3a3a);--son:light-dark(#161616,#f2f2f2);--sont:light-dark(#fff,#161616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sbg);color:var(--sink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.shell{position:sticky;top:0;z-index:30;background:var(--sbg);border-bottom:1px solid var(--sline);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;padding:0 10px;min-height:44px;font-weight:600;font-size:14px;white-space:nowrap}
+.seg button:hover{background:color-mix(in srgb,var(--sink) 9%,transparent)}
+.seg button[aria-pressed=true]{background:var(--son);color:var(--sont)}
+.shell :focus-visible,.over :focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+.shell .sp{flex:1}
+.over{padding:28px 16px 56px;max-width:1500px;margin:auto}
+.over h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.over>p{margin:0 0 28px;max-width:68ch;color:var(--smut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:36px 24px}
+.col{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:12px;align-content:start}
+.col h2{margin:0;font-size:24px;line-height:1.2}
+.col p{margin:0;font-size:15px}
+.sw{display:flex;height:52px;border-radius:8px;overflow:hidden;border:1px solid var(--sline)}.sw i{flex:1}
+.thumbs{display:grid;gap:12px}
+.th{position:relative;border:1px solid var(--sline);border-radius:10px;overflow:hidden;aspect-ratio:1280/860}
+.th .frame{position:absolute;top:0;left:0;width:1280px;transform-origin:0 0}
+.th>button{position:absolute;inset:0;width:100%;border:0;background:none;display:flex;align-items:flex-end;padding:10px}
+.th>button span{background:#161616;color:#fff;font-size:14px;font-weight:600;border-radius:6px;padding:4px 10px}
+.th:hover{border-color:var(--sink)}
+.col dl{margin:0;font-size:15px;display:grid;gap:10px}.col dt{font-weight:700}.col dd{margin:0;color:var(--smut)}
+.note{padding:16px;margin:0 auto;max-width:1280px;color:var(--smut);font-size:14px}
+.stage{overflow:hidden}
+.stage.phone{padding:20px 0;background:light-dark(#ececec,#0b0b0b)}
+.stage.phone .frame{width:min(390px,100%);margin:auto;border-radius:28px;overflow:hidden;border:1px solid var(--sline)}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:40;background:#161616;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;width:max-content;max-width:calc(100vw - 32px);border:1px solid #555}
+.toast:empty{display:none}
+/* ---------- shared app skeleton ---------- */
+.frame{container-type:inline-size}
+.app{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);min-height:860px;text-align:left}
+.app h1,.app h2,.app h3,.app p,.app ul,.app ol{margin:0;padding:0}.app ul,.app ol{list-style:none}
+.app h1,.app h2,.app h3{line-height:1.12;text-wrap:balance}
+.app button{border:0;background:none;padding:0;text-align:inherit}
+.app :focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.app .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;font-weight:600;white-space:nowrap}
+.app .num{font-variant-numeric:tabular-nums}
+.app input[type=range]{width:100%;min-height:32px;accent-color:var(--rng,var(--pri));margin:0}
+.app .lang{display:inline-flex;gap:2px;flex:none;align-self:start}.app .lang button{min-width:44px;min-height:36px;text-align:center;font-weight:600;font-size:14px}
+.app .right .k{background:var(--ok);color:var(--okt);border-color:var(--ok)}.app .wrong .k{background:var(--bad);color:var(--okt);border-color:var(--bad)}
+.app .tag{font-size:14px;font-weight:700;display:block}.app .right .tag{color:var(--ok)}.app .wrong .tag{color:var(--bad)}
+.app .why li{margin-top:8px;font-size:15px}
+.app table{border-collapse:collapse;width:100%}.app td,.app th{text-align:left;padding:12px 10px 12px 0;font-size:15px}
+.app th{font-weight:600;font-size:14px;color:var(--mut)}
+.app .hs{display:none}
+@container (max-width:700px){.app .hl{display:none!important}.app .hs{display:inline}.app td,.app th{font-size:14px;padding-right:6px}.app .acts .sp{display:none}.app .acts .b{flex:1 1 auto;padding:0 10px;font-size:15px}}
+
+/* ================= A. Board ================= */
+.A{--f:Lexend,Verdana,sans-serif;--bg:#2743e3;--ink:#14183a;--mut:#4d5276;--card:#fff;--pri:#2743e3;--prit:#fff;--on:#fff;--line:#c9cfee;--lane:#1c33b8;
+--y:#ffe14d;--p:#ffb3d1;--s:#a9dcff;--g:#b9f0c2;--n:#14183a;--ok:#0f6b3a;--okb:#d9f5df;--bad:#b3202c;--badb:#ffe0e0;--okt:#fff}
+.A[data-th=dark]{--bg:#0f1538;--ink:#eceefb;--mut:#b0b7de;--card:#1b2350;--pri:#8fa2ff;--prit:#0f1538;--line:#3a4588;--lane:#182050;
+--y:#f2d13a;--p:#f59cc0;--s:#8fcbf5;--g:#9fdfab;--ok:#7fe0a0;--okb:#173d33;--bad:#ff9a9a;--badb:#48203c;--okt:#0f1538}
+.A .in{max-width:1200px;margin:auto;padding:0 24px 48px}
+.A .nav{display:flex;align-items:center;gap:8px 24px;padding:18px 0;color:var(--on);flex-wrap:wrap}
+.A .brand{font-weight:700;font-size:18px;flex:1;min-height:44px}
+.A .nav nav{display:flex;flex-wrap:wrap}.A .nav nav button{padding:0 14px;min-height:44px;font-weight:500;border-radius:8px}
+.A .nav nav button:hover{background:var(--lane)}.A .nav nav [aria-current]{background:#fff;color:#14183a}
+.A.app .nav :focus-visible,.A.app .hero :focus-visible{outline-color:#fff}
+.A .hero{color:var(--on);display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;padding:22px 0 28px}
+.A .hero>p{flex:0 1 380px}
+.A .hero h1{font-size:clamp(32px,4.6cqw,52px);font-weight:700;letter-spacing:-.02em}
+.A .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.A .lane{background:var(--lane);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.A .lane>h2{color:#fff;font-size:17px;font-weight:600;display:flex;justify-content:space-between;padding:2px 4px}
+.A .lane>h2 span{font-weight:400;opacity:.9}
+.A .st{color:var(--n);background:var(--c);padding:18px;position:relative;border-radius:2px 2px 22px 2px;display:flex;flex-direction:column;gap:12px;box-shadow:0 5px 0 -1px rgba(8,12,50,.22)}
+.A .st::after{content:"";position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:22px 0 22px 0;background:color-mix(in srgb,var(--c) 72%,#14183a)}
+.A .st.grow{flex:1}.A .st h3{font-size:21px;font-weight:600}.A .st p{font-size:15px}
+.A .st .b{margin-top:auto;align-self:start}
+.A .b{border-radius:10px;border:2px solid var(--ink)}.A .b:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.A .b.p{background:var(--pri);color:var(--prit);border-color:var(--pri)}.A .b.p:hover{filter:brightness(1.12)}
+.A .st .b{border-color:#14183a}.A .st .b.p{background:#14183a;color:#fff}
+.A .st:focus-within{--pri:#14183a}
+.A .st .dom{display:grid;gap:5px}.A .st .dom button{border:2px solid #14183a;border-radius:8px;min-height:44px;padding:4px 8px;font-size:14px;line-height:1.2;font-weight:500}
+.A .st .dom [aria-pressed=true]{background:#14183a;color:#fff}
+.A .st .cnt{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.A .st input{--rng:#14183a}
+.A .dots{display:flex;gap:3px}.A .dots i{height:10px;flex:1;background:rgba(20,24,58,.2);border-radius:2px}.A .dots i.on{background:#14183a}
+.A .sheet{background:var(--card);border-radius:14px;padding:22px}
+.A .done{margin-top:14px}.A .done h2{font-size:20px;margin-bottom:6px}.A .done tr+tr td{border-top:1px solid var(--line)}
+.A .chip{display:inline-block;border-radius:6px;padding:3px 10px;font-weight:600;color:#14183a;background:var(--c)}
+.A .top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;color:var(--on);padding:16px 0}
+.A .top b{font-size:22px;font-weight:600}.A .top small{font-size:14px;display:block}.A .top .sp{flex:1}
+.A .top .b{border-color:#fff;color:#fff}.A .top .b.p{background:#fff;color:#14183a}
+.A .tiles{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;padding-bottom:16px}
+.A .tiles i{height:26px;border-radius:4px;background:var(--lane);color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center}
+.A .tiles .d{background:var(--g);color:#14183a}.A .tiles .x{background:var(--p);color:#14183a}.A .tiles .c{background:#fff;color:#14183a;font-weight:700}
+.A .ex{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.A .q{font-size:clamp(19px,2.1cqw,24px);font-weight:500;line-height:1.4;margin:14px 0 20px}
+.A .chips{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.A .opt{display:flex!important;gap:14px;width:100%;border:2px solid var(--line)!important;border-radius:12px;padding:13px 14px!important;margin-top:10px;align-items:start}
+.A button.opt:hover{border-color:var(--pri)!important}
+.A .k{flex:none;width:30px;height:30px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:600}
+.A .opt.right{background:var(--okb);border-color:var(--ok)!important}.A .opt.wrong{background:var(--badb);border-color:var(--bad)!important}
+.A .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.A .acts .sp{flex:1}
+.A .lang{background:rgba(20,24,58,.13);border-radius:8px;padding:2px}.A .lang button{border-radius:6px}.A .lang [aria-pressed=true]{background:#14183a;color:#fff}
+.A .piles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.A .mini{background:var(--c);color:#14183a;padding:12px 14px;border-radius:2px 2px 14px 2px;font-size:14px;line-height:1.35}
+.A .deck{box-shadow:9px 9px 0 -1px #e3c42e,18px 18px 0 -2px #c7aa1f;margin:0 18px 18px 0;padding:28px;min-height:430px}
+.A .deck h2{font-size:clamp(22px,2.6cqw,30px);font-weight:600;line-height:1.25}
+.A .deck .opt{border-color:#14183a55!important;background:#fff8}.A .deck .k{border-color:#14183a55}
+.A .deck{--ok:#0f6b3a;--okb:#d9f5df;--bad:#b3202c;--badb:#ffe0e0;--okt:#fff}
+.A .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
+.A .res .big{font-size:clamp(84px,11cqw,132px);font-weight:700;line-height:.9;letter-spacing:-.05em}
+.A .stackrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.A .tower{height:210px;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:8px;position:relative;display:flex;align-items:end;overflow:hidden}
+.A .tower i{width:100%;background:var(--c);color:#14183a;font-style:normal;font-weight:700;font-size:26px;padding:10px 12px;display:flex;align-items:end}
+.A .tower::after{content:"";position:absolute;left:0;right:0;bottom:70%;border-top:2px dashed var(--ink)}
+.A .stackrow p{font-size:14px;margin-top:8px;line-height:1.35}
+.A .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+@container (max-width:900px){.A .board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:700px){.A .in{padding:0 16px 32px}.A .board,.A .ex,.A .res,.A .three,.A .piles{grid-template-columns:minmax(0,1fr)}.A .tiles{grid-template-columns:repeat(10,minmax(0,1fr))}.A .sheet{padding:16px}.A .nav nav button{padding:0 9px;font-size:15px}.A .brand{flex:1 0 100%}.A .nav nav{margin-left:-9px}.A .stackrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.A .tower{height:150px}.A .tower i{font-size:19px;padding:8px}.A .side{order:1}.A .deck{padding:18px;order:-1}.A .top{gap:10px 18px}}
+
+/* ================= B. Highlighter ================= */
+.B{--f:Inter,Arial,sans-serif;--t:"Inter Tight",Arial,sans-serif;--bg:#fff;--ink:#111;--mut:#595959;--pri:#111;--prit:#fff;--line:#111;--hair:#d4d4d4;--hl:#ffe500;--hlt:#111;--soft:#f3f3f3;--ok:#0a6b38;--okb:#c9f2d3;--bad:#b3151f;--badb:#ffd6d6;--okt:#fff}
+.B[data-th=dark]{--bg:#141414;--ink:#f4f4f4;--mut:#b5b5b5;--pri:#f4f4f4;--prit:#141414;--line:#f4f4f4;--hair:#444;--hl:#e6cf00;--soft:#222;--ok:#7be09b;--okb:#17412a;--bad:#ff9b9b;--badb:#552226;--okt:#141414}
+.B h1,.B h2,.B h3,.B .big{font-family:var(--t);letter-spacing:-.025em}
+.B .in{max-width:1200px;margin:auto;padding:0 28px 48px}
+.B .nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;border-bottom:2px solid var(--line);padding:12px 0}
+.B .brand{font:800 19px var(--t);min-height:44px;flex:1}.B .nav nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+.B .nav nav button{min-height:44px;font-weight:500}.B .nav nav button:hover{text-decoration:underline;text-underline-offset:5px}
+.B mark,.B .nav nav [aria-current]{background:linear-gradient(var(--hl),var(--hl)) 0 62%/100% 62% no-repeat;color:inherit}
+.B[data-th=dark] mark,.B[data-th=dark] .nav nav [aria-current]{background:var(--hl);color:#111}
+.B[data-th=dark] h1 mark,.B[data-th=dark] .big mark{display:inline-block;line-height:.96;margin-top:.06em}
+.B mark{padding:0 .12em;margin:0 -.12em}
+.B .hero{padding:44px 0 30px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.B .hero h1{font-size:clamp(40px,6.6cqw,84px);font-weight:800;line-height:.98}
+.B .hero p{font-size:17px}
+.B .b{background:none;border:2px solid var(--line);border-radius:0}.B .b:hover{background:var(--hl);color:#111}
+.B .b.p{background:var(--pri);color:var(--prit)}.B .b.p:hover{background:var(--hl);color:#111}
+.B .slab{background:var(--hl);color:#111;padding:28px 28px 24px;--pri:#111;--prit:#fff;--line:#111}
+.B .slab .hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.B .slab h2{font-size:clamp(28px,3.4cqw,42px);font-weight:800}.B .slab .b.p:hover{background:#fff}
+.B .gantt{margin-top:26px;position:relative;display:grid;grid-template-columns:90fr 9fr 90fr;grid-auto-rows:auto;row-gap:8px}
+.B .gantt>div{min-height:58px;background:#111;color:#fff;padding:8px 12px;font-size:14px;line-height:1.35}.B .gantt>div b{display:block;font-size:16px}
+.B .gantt .s2{grid-column:3;grid-row:3}.B .gantt .br{grid-column:2;grid-row:2;background:#fff;color:#111;border:2px solid #111;padding:0;min-height:44px}
+.B .gantt .brt{grid-column:3;grid-row:2;background:none;color:#111;min-height:0;align-self:center;padding:0 10px}
+.B .rule{grid-column:1/-1;display:flex;justify-content:space-between;border-top:2px solid #111;font-size:14px;font-weight:600;padding-top:6px;margin-top:6px}
+.B .rows{margin-top:36px;border-top:2px solid var(--line)}
+.B .rw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.9fr) auto;gap:12px 40px;align-items:center;padding:24px 0;border-bottom:1px solid var(--hair)}
+.B .rw h2{font-size:30px;font-weight:700}.B .rw .b{min-width:190px}
+.B .setup{display:grid;gap:10px}.B .setup .ln{display:flex;gap:14px;align-items:center}.B .setup output{font:800 30px var(--t);min-width:1.6em;text-align:right}
+.B .doms{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.B .doms button{min-height:36px;color:var(--mut);text-decoration:line-through}.B .doms [aria-pressed=true]{color:var(--ink);text-decoration:none;font-weight:600}
+.B .doms [aria-pressed=true]::before{content:"";display:inline-block;width:12px;height:12px;background:var(--hl);border:1.5px solid var(--ink);margin-right:7px}
+.B .doms [aria-pressed=false]::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid var(--mut);margin-right:7px}
+.B .sec{margin-top:44px}.B .sec>h2{font-size:26px;font-weight:700;margin-bottom:10px}.B .sec thead th{border-bottom:2px solid var(--line)}.B .sec tbody td{border-bottom:1px solid var(--hair)}
+.B .xt{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;padding:14px 0;font-weight:500}.B .xt .big{font-size:28px;font-weight:800}.B .xt .sp{flex:1}
+.B .ticks{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}.B .ticks i{height:12px;background:var(--hair)}.B .ticks .d{background:var(--ink)}.B .ticks .x{background:var(--ink);clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%)}.B .ticks .c{background:var(--hl);outline:2px solid var(--ink)}
+.B .paper{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 36px;padding-top:44px}
+.B .paper>aside{font-size:14px;color:var(--mut);display:grid;gap:14px;align-content:start}.B .paper>aside b{display:block;color:var(--ink);font-size:15px}
+.B .paper .no{font:800 76px/.8 var(--t);color:var(--ink);letter-spacing:-.05em}
+.B .q{font:600 clamp(21px,2.5cqw,30px)/1.32 var(--t);letter-spacing:-.012em;margin-bottom:22px;max-width:36em}
+.B .opts{border-top:2px solid var(--line)}
+.B .opt{display:flex!important;gap:18px;width:100%;padding:16px 4px!important;border-bottom:1px solid var(--hair)!important;font-size:17px;align-items:baseline}
+.B .k{font:800 18px var(--t);width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%}
+.B .o span{background:linear-gradient(var(--hl),var(--hl)) 0 0/0 100% no-repeat;transition:background-size .25s;padding:2px 4px;margin-left:-4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.B button.opt:hover .o span{background-size:100% 100%;color:#111}
+.B .right .o span{background:var(--okb)}.B .wrong .o span{background:var(--badb);text-decoration:line-through}
+.B .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.B .acts .sp{flex:1}
+.B .exp{margin-top:28px;background:var(--soft);padding:22px 24px}.B .exp h3{font-size:22px;font-weight:700}
+.B .exp .hd{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.B .lang button{border-bottom:3px solid transparent}.B .lang [aria-pressed=true]{border-color:var(--hl);background:var(--ink);color:var(--bg)}
+.B .index{border:2px solid var(--line);margin-top:28px}.B .index .hd{border-bottom:2px solid var(--line);padding:12px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600;font-size:15px}.B .index .hd span:first-child{flex:1}
+.B .index .bd{padding:30px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 48px;min-height:380px;align-content:start}
+.B .index .q{font-size:clamp(24px,3.2cqw,40px);font-weight:700;line-height:1.14}
+.B .tally{display:flex;height:16px;border:2px solid var(--line);margin-top:14px}.B .tally .kn{background:var(--ink)}.B .tally .ag{background:var(--hl)}
+.B .score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 56px;align-items:center;padding:36px 0 32px}
+.B .score .big{font-size:clamp(130px,23cqw,290px);font-weight:800;line-height:.78;letter-spacing:-.07em;padding:.06em .05em .06em 0}
+.B .score .big mark{padding:.05em .08em .05em .02em;background-position:0 70%;background-size:100% 46%}
+.B .score h1{font-size:clamp(28px,3.4cqw,42px);font-weight:800;margin-bottom:12px}
+.B .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) 110px;gap:4px 24px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.B .bar .tr{height:26px;background:var(--soft);position:relative}.B .bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.B .bar.lo .tr i{background:var(--hl);border:2px solid var(--ink)}
+.B .bar .tr::after{content:"";position:absolute;left:70%;top:-5px;bottom:-5px;border-left:2px solid var(--bad)}
+.B .bar b:last-child{text-align:right}
+@container (max-width:700px){.B .in{padding:0 16px 32px}.B .hero,.B .score{grid-template-columns:minmax(0,1fr);padding-top:28px}.B .rw{grid-template-columns:minmax(0,1fr)}.B .paper{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:24px}.B .paper>aside{grid-template-columns:auto 1fr 1fr;align-items:end}.B .paper .no{font-size:52px}.B .index .bd{grid-template-columns:minmax(0,1fr);padding:20px 16px}.B .index .hd{padding:12px 16px}.B .index .hd span:first-child{flex:none}.B .slab{margin:0 -16px;padding:22px 16px}.B .gantt>div{padding:8px;font-size:13px}.B .gantt>div b{font-size:14px}.B .bar{grid-template-columns:minmax(0,1fr) auto}.B .bar .tr{grid-column:1/-1;grid-row:2}.B .nav nav{gap:4px 18px}.B .brand{flex:1 0 100%}.B .rw .b{justify-self:start}}
+
+/* ================= C. Plum ================= */
+.C{--f:"Be Vietnam Pro",Verdana,sans-serif;--bg:#fff;--ink:#2a0f26;--mut:#6a5066;--side:#3b1235;--sidet:#fbeaf4;--pri:#3b1235;--prit:#fff;--pk:#ffc4de;--pkt:#3b1235;--lil:#f4e6f1;--card:#f9f1f7;--line:#dcc6d7;--ok:#17693f;--okb:#d8f2e0;--bad:#a81d35;--badb:#ffe1e4;--okt:#fff;--hot:#d42a7c;--rg:#3b1235}
+.C[data-th=dark]{--bg:#1e0b1b;--ink:#fbeaf4;--mut:#cfadc6;--side:#120510;--pri:#ffb3d4;--prit:#2a0f26;--pk:#ffb3d4;--lil:#3a1834;--card:#2c1228;--line:#5b3553;--ok:#86e0a8;--okb:#1d4334;--bad:#ffa3af;--badb:#571c33;--okt:#1e0b1b;--hot:#ff64a8;--rg:#fbeaf4}
+.C.app{display:grid;grid-template-columns:248px minmax(0,1fr)}
+.C .sd{background:var(--side);color:var(--sidet);padding:24px 16px;display:flex;flex-direction:column;gap:22px}
+.C .sd :focus-visible{outline-color:#ffc4de}
+.C .brand{font-weight:800;font-size:20px;line-height:1.15;padding:0 12px!important}
+.C .sd nav{display:grid;gap:4px}.C .sd nav button{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 12px;border-radius:14px;font-weight:500}
+.C .sd nav button:hover{background:#ffffff1c}.C .sd nav [aria-current]{background:#ffc4de;color:#3b1235;font-weight:700}
+.C svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.C .sd .foot{margin-top:auto;font-size:14px;padding:0 12px;line-height:1.5}
+.C .mn{padding:34px clamp(20px,3.4cqw,48px) 48px;max-width:1080px;width:100%;margin:0 auto;align-self:start}
+.C h1{font-size:clamp(28px,3.6cqw,42px);font-weight:800;letter-spacing:-.025em}
+.C h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.C .b{border-radius:999px;background:var(--lil);color:var(--ink)}.C .b:hover{background:var(--pk);color:var(--pkt)}.C .b.p{background:var(--pri);color:var(--prit)}.C .b.p:hover{background:var(--hot);color:#fff}
+.C[data-th=dark] .b.p:hover{color:#2a0f26}
+.C .cont{background:var(--pk);color:var(--pkt);border-radius:28px;padding:30px;margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;overflow:hidden}
+.C .cont h2{font-size:clamp(24px,2.9cqw,34px);font-weight:800}.C .cont .b.p{background:#3b1235;color:#fff}.C .cont .b{background:#ffffff80;color:#3b1235}
+.C .cont .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.C .ring{--v:0;width:var(--z,96px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--rc,var(--hot)) calc(var(--v)*1%),var(--rt,var(--line)) 0);display:grid;place-items:center;position:relative;flex:none}
+.C .ring::before{content:"";position:absolute;inset:13%;border-radius:50%;background:var(--rb,var(--card))}
+.C .ring b{position:relative;font-size:calc(var(--z,96px)*.24);font-weight:800;letter-spacing:-.03em}
+.C .cont .ring{--z:170px;--rc:#3b1235;--rt:#ffffff90;--rb:#ffc4de}.C[data-th=dark] .cont .ring{--rb:#ffb3d4}
+.C .sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;margin:36px 0 14px}.C .sh p{color:var(--mut);font-size:15px}
+.C .doms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.C .dm{background:var(--card);border-radius:22px;padding:18px;display:grid;gap:12px;width:100%;align-content:start}.C button.dm{background:var(--card);padding:18px}.C button.dm:hover{background:var(--lil)}
+.C .dm strong{font-size:16px;line-height:1.3;display:block}.C .dm span{font-size:14px;color:var(--mut)}
+.C .duo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.C .pn{background:var(--card);border-radius:22px;padding:24px;display:grid;gap:14px;align-content:start;justify-items:start}
+.C .pn output{flex:none;font-size:34px;font-weight:800;line-height:1}.C .pn .ln{display:flex;gap:16px;align-items:center;width:100%}
+.C .pn.dk{background:var(--side);color:var(--sidet)}.C .pn.dk .b{background:#ffc4de;color:#3b1235}
+.C .pills{display:flex;flex-wrap:wrap;gap:6px}.C .pills button{border-radius:999px;min-height:44px;padding:0 16px;border:2px solid var(--line);font-size:15px;font-weight:500}.C .pills [aria-pressed=true]{background:var(--pk);color:var(--pkt);border-color:var(--pk);font-weight:600}
+.C tbody td{border-top:1px solid var(--line)}
+.C .dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:0 6px}.C .dots i{aspect-ratio:1;border-radius:50%;border:2px solid #a56f9b;font-style:normal;font-size:14px;font-weight:600;display:grid;place-items:center}
+.C .dots .d{background:#8fdcaa;border-color:#8fdcaa;color:#2a0f26}.C .dots .x{background:none;border-color:#ff9fb0;color:#ffb9c5}.C .dots .c{background:#ffc4de;border-color:#fff;color:#3b1235}
+.C .clock{padding:0 12px}.C .clock b{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;display:block}.C .clock span{font-size:14px}
+.C .mn.focus{max-width:820px}
+.C .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mut);font-size:15px;align-items:center}
+.C .q{font-size:clamp(20px,2.3cqw,26px);font-weight:600;line-height:1.42;margin:14px 0 24px}
+.C .opt{display:flex!important;gap:16px;width:100%;background:var(--card)!important;border-radius:20px;padding:16px 18px!important;margin-top:10px;align-items:center;border:2px solid transparent!important}
+.C button.opt:hover{border-color:var(--hot)!important}
+.C .k{width:36px;height:36px;border-radius:50%;background:var(--pk);color:var(--pkt);display:grid;place-items:center;font-weight:700;flex:none}
+.C .opt.right{background:var(--okb)!important;border-color:var(--ok)!important}.C .opt.wrong{background:var(--badb)!important;border-color:var(--bad)!important}
+.C .exp{background:var(--lil);border-radius:22px;padding:22px 24px;margin-top:18px}.C .exp h3{font-size:19px}
+.C .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.C .lang{background:var(--bg);border-radius:999px;padding:3px}.C .lang button{border-radius:999px}.C .lang [aria-pressed=true]{background:var(--pri);color:var(--prit)}
+.C .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.C .acts .sp{flex:1}
+.C .fc{background:var(--side);color:var(--sidet);border-radius:32px;padding:clamp(22px,3.6cqw,44px);margin-top:22px;min-height:430px}
+.C .fc h2{font-size:clamp(24px,3.2cqw,36px);font-weight:700;line-height:1.24;margin:12px 0 26px}
+.C .fc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.C .fc .opt{background:#ffffff17!important;margin:0}
+.C .fc{--ok:#8fdcaa;--bad:#ff9fb0;--okt:#2a0f26;--okb:#1f5a45;--badb:#6e1d3b;--lil:#ffffff17;--mut:#e6c4dc}
+.C .rs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center;background:var(--pk);color:var(--pkt);border-radius:32px;padding:36px}
+.C .rs .ring{--z:clamp(180px,23cqw,260px);--rc:#3b1235;--rt:#ffffff90;--rb:#ffc4de}.C[data-th=dark] .rs .ring{--rb:#ffb3d4}.C .rs .ring b{font-size:clamp(50px,6.4cqw,74px)}
+.C .rs .b.p{background:#3b1235;color:#fff}.C .rs .b{background:#ffffff80;color:#3b1235}
+.C .tk{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.C .tk div{flex:1 1 220px}.C .tk span{color:var(--mut);font-size:15px}
+@container (max-width:900px){.C.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.C .sd{padding:14px 16px;gap:12px}.C .sd nav{grid-template-columns:repeat(5,minmax(0,1fr))}.C .sd nav button{flex-direction:column;gap:3px;font-size:13px;padding:7px 2px;text-align:center;justify-content:center}.C .sd .foot{display:none}.C .brand br{display:none}.C .doms{grid-template-columns:repeat(2,minmax(0,1fr))}.C .dots{grid-template-columns:repeat(10,minmax(0,1fr))}.C .clock{display:flex;align-items:baseline;gap:12px;padding:0 6px}.C .clock b{font-size:28px}}
+@container (max-width:700px){.C .mn{padding:22px 16px 32px}.C .cont,.C .duo,.C .rs{grid-template-columns:minmax(0,1fr)}.C .cont,.C .rs{padding:22px}.C .cont .ring{display:none}.C .fc .two{grid-template-columns:minmax(0,1fr)}.C .dm{padding:14px!important}.C .ring{--z:76px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="seg" id="opts" role="group" aria-label="Phương án"></div>
+  <div class="sp"></div>
+  <div class="seg" id="scr" role="group" aria-label="Màn hình"></div>
+  <div class="seg" id="wid" role="group" aria-label="Kích thước"></div>
+  <div class="seg" id="thm" role="group" aria-label="Sáng hoặc tối"></div>
+</div>
+<main id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const DATA={"Q":[{"d":1,"t":"1.1","lv":3,"q":"Your functional manager asks you to report the project status as \"green\" to the steering committee, although the project is two weeks behind schedule. According to the PMI Code of Ethics and Professional Conduct, what should you do?","o":["Report green as requested, since the manager is responsible for it","Report amber as a compromise between the two views","Report the true status only if the committee asks directly","Report the true status and discuss your concerns with the manager"],"a":3,"ex":{"s":{"en":"Under the PMI Code of Ethics and Professional Conduct, the value of honesty requires reporting the actual status, with an explanation and a recovery plan.","vi":"Theo Bộ quy tắc đạo đức và ứng xử nghề nghiệp của PMI (PMI Code of Ethics and Professional Conduct), giá trị trung thực (honesty) yêu cầu báo cáo đúng tình trạng thực tế, kèm giải thích và kế hoạch khắc phục."},"y":{"en":"The PMI Code rests on four values: honesty, responsibility, respect, and fairness. Misreporting status violates honesty and leads leaders to make wrong decisions. The right approach is to report accurately and discuss it openly and respectfully with your manager.","vi":"Bộ quy tắc của PMI dựa trên bốn giá trị: trung thực (honesty), trách nhiệm (responsibility), tôn trọng (respect) và công bằng (fairness). Báo cáo sai tình trạng là vi phạm trung thực và khiến lãnh đạo ra quyết định sai. Cách đúng là báo cáo chính xác và trao đổi thẳng thắn, tôn trọng với quản lý của bạn."},"w":{"en":{"A":"Following a request to report something untrue is still your own ethical violation.","B":"Reporting amber still distorts the truth; the status must reflect reality.","C":"Waiting to be asked before telling the truth lacks transparency; the PM must proactively report honestly."},"vi":{"A":"Làm theo một yêu cầu sai sự thật vẫn là vi phạm đạo đức của chính bạn.","B":"Báo amber vẫn là bóp méo sự thật; trạng thái phải phản ánh đúng thực tế.","C":"Chờ được hỏi mới nói thật là thiếu minh bạch; PM phải chủ động báo cáo trung thực."}}}},{"d":3,"t":"3.2","lv":2,"q":"Leadership asks an agile team for a detailed task-level schedule covering the next nine months. What is the BEST response?","o":["Lengthen the sprints so that fewer detailed plans are needed","Decline to forecast, since agile teams do not plan ahead","Build the full nine-month task schedule to meet the request","Plan the near term in detail and forecast later work from velocity"],"a":3,"ex":{"s":{"en":"Agile plans the near term in detail and forecasts the long term with velocity and a roadmap.","vi":"Agile lập kế hoạch chi tiết cho ngắn hạn và dự báo dài hạn bằng velocity và roadmap."},"y":{"en":"A detailed nine-month plan would quickly become outdated. Velocity-based forecasts still give leaders information about timing.","vi":"Kế hoạch chi tiết cho chín tháng sẽ nhanh chóng lỗi thời. Dự báo theo velocity vẫn cho lãnh đạo thông tin về thời gian."},"w":{"en":{"A":"Lengthening sprints slows feedback and does not meet the need for a forecast.","B":"Agile still plans and forecasts, just at the appropriate level.","C":"A detailed long-term schedule goes against the agile mindset and quickly becomes outdated."},"vi":{"A":"Kéo dài sprint làm chậm phản hồi, không giải quyết nhu cầu dự báo.","B":"Agile vẫn lập kế hoạch và dự báo, chỉ là ở mức phù hợp.","C":"Lịch chi tiết dài hạn đi ngược tinh thần agile và dễ lỗi thời."}}}},{"d":2,"t":"2.2","lv":2,"q":"A schedule shows \"Contract signed\" with a duration of 0 days and \"Prepare contract\" with a duration of 5 days. Why do they differ?","o":["\"Contract signed\" has not been estimated yet, so its duration is still blank","\"Contract signed\" is a milestone, a point in time; \"Prepare contract\" is an activity","\"Contract signed\" is a lag inserted between two scheduled activities","\"Contract signed\" is on the critical path, so it cannot have any duration"],"a":1,"ex":{"s":{"en":"A milestone is a point in time with zero duration; an activity takes time.","vi":"Mốc (milestone) là một thời điểm, có thời lượng bằng 0; hoạt động (activity) tiêu tốn thời gian."},"y":{"en":"The ECO asks you to distinguish milestones from task durations. A milestone marks the completion of a significant event and consumes no time or resources.","vi":"ECO yêu cầu phân biệt milestone và thời lượng công việc. Milestone đánh dấu hoàn thành một sự kiện quan trọng, không tiêu tốn thời gian hay nguồn lực."},"w":{"en":{"A":"Zero duration is a property of a milestone, not a sign it has not been estimated.","C":"A lag is waiting time between two activities, not a named schedule entry.","D":"Activities on the critical path still have durations."},"vi":{"A":"Thời lượng 0 là đặc điểm của milestone, không phải chưa ước lượng.","C":"Lag là thời gian chờ giữa hai hoạt động, không phải một mục trong lịch có tên.","D":"Hoạt động trên đường găng vẫn có thời lượng."}}}},{"d":4,"t":"4.1","lv":2,"q":"A sponsor tells the business analyst, \"Just write down exactly what the customers ask for.\" Which BA responsibility does this request overlook?","o":["Analyzing whether stated requests meet the real business need","Keeping every requirements document under strict version control","Getting formal sign-off on documented requirements","Recording requirements in the agreed template"],"a":0,"ex":{"s":{"en":"A BA does not just take notes; the BA must analyze to find the underlying business need behind the stated request.","vi":"BA không chỉ ghi chép; BA phải phân tích để tìm nhu cầu thật (underlying business need) đằng sau yêu cầu được nói ra."},"y":{"en":"Customers often describe the solution they have in mind, not the root problem. The BA analyzes, asks questions, and checks against business objectives to avoid building exactly what was asked for but not what is needed.","vi":"Khách hàng thường nói về giải pháp họ nghĩ tới, không phải vấn đề gốc. BA phân tích, đặt câu hỏi, đối chiếu với mục tiêu kinh doanh để tránh xây đúng thứ được yêu cầu nhưng sai thứ cần."},"w":{"en":{"B":"Version control is still being done; this is not what was missed.","C":"Getting sign-off is still part of the work and was not skipped.","D":"Using the template is something the BA still does; the sponsor's request does not skip it."},"vi":{"B":"Quản lý phiên bản (version control) vẫn được thực hiện; đây không phải điểm bị bỏ sót.","C":"Lấy phê duyệt (sign-off) vẫn là một phần công việc, không bị bỏ qua.","D":"Ghi theo template là việc BA vẫn làm; yêu cầu của sponsor không bỏ qua việc này."}}}},{"d":3,"t":"3.3","lv":1,"q":"An agile team wants stakeholders to see progress, blockers, and work in progress at a glance, without having to ask. What should the team use?","o":["A monthly report pack for the steering committee","A weekly status email sent to every stakeholder","A detailed Gantt chart kept in the PM software","An information radiator, such as a visible task board"],"a":3,"ex":{"s":{"en":"An information radiator displays progress where everyone can see it.","vi":"Bảng thông tin trực quan (information radiator) hiển thị tiến độ ở nơi ai cũng thấy."},"y":{"en":"An information radiator such as a task board or burndown chart placed in public view provides transparency without extra reports.","vi":"Information radiator như task board, burndown đặt công khai giúp minh bạch mà không cần báo cáo thêm."},"w":{"en":{"A":"Monthly reports are too infrequent to show the daily situation.","B":"Email is push, cannot be viewed at any time, and quickly goes out of date.","C":"A Gantt chart inside software is not publicly displayed and is rarely used in agile."},"vi":{"A":"Báo cáo tháng quá thưa, không cho thấy tình hình hằng ngày.","B":"Email là push, không cho xem bất cứ lúc nào và dễ lỗi thời.","C":"Gantt chart trong phần mềm không hiển thị công khai và ít dùng trong agile."}}}},{"d":4,"t":"4.2","lv":2,"q":"Developers keep misinterpreting a long written description of a complex discount rule with many conditions. Which technique would MOST improve shared understanding?","o":["A stakeholder register listing everyone on the pricing team","A decision table reviewed together with the developers","A longer narrative description that repeats the rule in more detail","A RACI chart for requirement approvals"],"a":1,"ex":{"s":{"en":"A decision table clearly sets out combinations of conditions and outcomes and suits complex rules well.","vi":"Bảng quyết định (decision table) trình bày rõ các tổ hợp điều kiện và kết quả, rất hợp với quy tắc phức tạp."},"y":{"en":"Visual models communicate requirements better than long text. A decision table lists every combination of conditions and the corresponding action; walking through it with developers exposes misunderstandings immediately.","vi":"Mô hình trực quan giúp giao tiếp yêu cầu tốt hơn văn bản dài. Decision table liệt kê từng tổ hợp điều kiện và hành động tương ứng; xem cùng developers giúp phát hiện hiểu lầm ngay."},"w":{"en":{"A":"The stakeholder register records stakeholder information and does not describe business rules.","C":"Longer text usually increases misunderstanding rather than reducing it.","D":"RACI assigns approval roles; it does not clarify the content of the rules."},"vi":{"A":"Stakeholder register ghi thông tin stakeholder, không mô tả quy tắc nghiệp vụ.","C":"Văn bản dài hơn thường làm tăng, không giảm, sự hiểu lầm.","D":"RACI phân vai trò phê duyệt, không làm rõ nội dung quy tắc."}}}}],"K":[{"d":1,"t":"1.1","lv":1,"q":"Which sequence lists the five Process Groups correctly?","o":["Planning, Initiating, Executing, Closing, Monitoring and Controlling","Initiating, Executing, Planning, Closing, Monitoring and Controlling","Initiating, Planning, Executing, Monitoring and Controlling, Closing","Planning, Executing, Initiating, Monitoring and Controlling, Closing"],"a":2,"ex":{"s":{"en":"The order of the 5 Process Groups: Initiating → Planning → Executing → Monitoring & Controlling → Closing.","vi":"Thứ tự 5 process group: Initiating → Planning → Executing → Monitoring & Controlling → Closing."},"y":{"en":"A Process Group is a logical grouping of processes, not a phase. Monitoring & Controlling runs in parallel throughout the project but is usually listed fourth. Closing is always last.","vi":"Process group là nhóm logic các quy trình, không phải phase. Monitoring & Controlling diễn ra song song (in parallel) suốt dự án nhưng thường được liệt kê ở vị trí thứ tư. Closing luôn ở cuối."},"w":{"en":{"A":"Planning cannot come before Initiating, when the project has not yet been approved.","B":"Executing cannot come before Planning.","D":"Initiating must be the first Process Group."},"vi":{"A":"Planning không thể diễn ra trước Initiating, khi dự án chưa được phê duyệt (approve).","B":"Executing không thể diễn ra trước Planning.","D":"Initiating phải là process group đầu tiên."}}}},{"d":3,"t":"3.4","lv":1,"q":"Which practice is MOST closely associated with Extreme Programming (XP)?","o":["Pair programming","Program Increment (PI) planning","Work in progress (WIP) limits on a Kanban board","Earned value management"],"a":0,"ex":{"s":{"en":"Pair programming is a signature XP practice, along with test-driven development (TDD), continuous integration, and refactoring.","vi":"Lập trình theo cặp (pair programming) là thực hành đặc trưng của XP, cùng với test-driven development (TDD), tích hợp liên tục (continuous integration) và refactoring."},"y":{"en":"XP focuses on technical practices that raise quality and give fast feedback: pair programming, TDD, continuous integration, simple design, small releases, and collective code ownership. The ECO asks you to distinguish the components of methods such as Scrum, XP, SAFe, and Kanban.","vi":"XP tập trung vào thực hành kỹ thuật để nâng chất lượng (quality) và nhận phản hồi nhanh: pair programming, TDD, continuous integration, thiết kế đơn giản, release nhỏ, sở hữu code chung (collective code ownership). ECO yêu cầu phân biệt thành phần của các phương pháp như Scrum, XP, SAFe và Kanban."},"w":{"en":{"B":"PI planning is a SAFe event.","C":"WIP limits are characteristic of Kanban.","D":"EVM is a performance measurement technique commonly used in predictive projects."},"vi":{"B":"PI planning là sự kiện của SAFe.","C":"WIP limit là đặc trưng của Kanban.","D":"EVM là kỹ thuật đo hiệu suất thường dùng trong dự án predictive."}}}},{"d":4,"t":"4.6","lv":1,"q":"Acceptance criteria are:","o":["The entries in the WBS dictionary for each work package","Lessons learned recorded from similar past projects","Entries in the issue log that must be resolved","Conditions a deliverable must meet to be accepted"],"a":3,"ex":{"s":{"en":"Acceptance criteria are the conditions that must be met before a deliverable is accepted.","vi":"Acceptance criteria là các điều kiện phải được đáp ứng trước khi deliverable được chấp nhận."},"y":{"en":"Acceptance criteria make requirements verifiable; in agile they are often written as Given/When/Then. They are the basis for Validate Scope or for accepting a story.","vi":"Acceptance criteria làm cho yêu cầu kiểm chứng (verify) được, trong agile thường viết dạng Given/When/Then. Chúng là cơ sở để Validate Scope hoặc chấp nhận một story."},"w":{"en":{"A":"The WBS dictionary describes each WBS component in detail.","B":"Lessons learned are experience gained.","C":"The issue log records issues."},"vi":{"A":"WBS dictionary mô tả chi tiết từng thành phần của WBS.","B":"Lessons learned là bài học kinh nghiệm.","C":"Issue log ghi lại vấn đề."}}}},{"d":1,"t":"1.2","lv":1,"q":"In qualitative risk analysis, how is a risk's priority score commonly calculated?","o":["Impact in dollars divided by the total budget","Probability rating added to impact rating","Expected monetary value multiplied by duration","Probability rating multiplied by impact rating"],"a":3,"ex":{"s":{"en":"Risk priority score = probability × impact (using the scales in the risk management plan).","vi":"Điểm ưu tiên rủi ro = xác suất × tác động (theo thang điểm trong risk management plan)."},"y":{"en":"The probability and impact matrix uses this product to rank risks.","vi":"Ma trận xác suất - tác động (probability and impact matrix) dùng tích này để xếp hạng rủi ro."},"w":{"en":{"A":"This is not a standard formula in qualitative analysis.","B":"Adding them does not properly reflect severity.","C":"EMV is quantitative analysis and is not multiplied by duration."},"vi":{"A":"Đây không phải công thức chuẩn của phân tích định tính.","B":"Phép cộng không phản ánh đúng mức độ nghiêm trọng.","C":"EMV là phân tích định lượng, không nhân với thời lượng."}}}},{"d":1,"t":"1.4","lv":1,"q":"What is the purpose of the Monitor Risks process?","o":["Rate the probability and impact of each identified risk","Track responses, find new risks, and check the risk process works","Select response strategies for the prioritized risks","Decide how risk management activities will be organized and performed"],"a":1,"ex":{"s":{"en":"Monitor Risks: tracking how responses are implemented, identifying new risks, and evaluating the effectiveness of the risk process.","vi":"Giám sát rủi ro (Monitor Risks): theo dõi việc thực hiện ứng phó, phát hiện rủi ro mới, đánh giá hiệu quả quy trình rủi ro."},"y":{"en":"Monitor Risks runs throughout the project and belongs to the Monitoring and Controlling group.","vi":"Monitor Risks diễn ra suốt dự án, thuộc nhóm Monitoring and Controlling."},"w":{"en":{"A":"This is Perform Qualitative Risk Analysis.","C":"This is Plan Risk Responses.","D":"This is Plan Risk Management."},"vi":{"A":"Đây là Perform Qualitative Risk Analysis.","C":"Đây là Plan Risk Responses.","D":"Đây là Plan Risk Management."}}}}]};
+const {Q,K}=DATA,L='ABCDE',LV=['','Basic','Intermediate','Advanced'];
+const D=[['Fundamentals and Core Concepts',36,43,54],['Predictive, Plan-Based',17,17,26],['Agile',20,24,30],['Business Analysis',27,27,40]].map(([n,w,c,t],i)=>({i:i+1,n,w,c,t,p:Math.round(c/t*100)}));
+const WEAK=[['2.3','Predictive project controls',4,8],['4.3','Gathering requirements',5,9],['2.2','Project schedule and plan',6,9]];
+const HIST=[['20 Dec','Full mock exam','111/150',74,'2:31:40'],['17 Dec','Custom practice','14/20',70,'19:12'],['14 Dec','Review mistakes','9/12',75,'11:05']];
+const VERDICT='Borderline. Review the domains below 70% before your exam.';
+const O={A:{n:'Bảng công việc'},B:{n:'Bút dạ quang'},C:{n:'Góc học tím mận'}};
+const S=[['home','Trang chủ'],['exam','Làm bài'],['cards','Flashcards'],['result','Kết quả']];
+const st={o:'',s:'home',w:'full',t:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light',lang:'en',qi:0,ans:{},flag:{},ki:0,kp:null,flip:false,know:24,again:7,count:20,dom:[1,2,3,4]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+
+/* shared pieces */
+const lang=()=>`<div class="lang" role="group" aria-label="Explanation language">${['en','vi'].map(l=>`<button data-lang="${l}" aria-pressed="${st.lang===l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+const opts=(b,p,act,open)=>b.o.map((o,i)=>{const ok=i===b.a,me=p===i,c=open?(ok?'right':me?'wrong':''):'',
+  tag=open?(ok&&me?'Your answer, correct':ok?'Correct answer':me?'Your answer':''):'',
+  inn=`<span class="k">${L[i]}</span><span class="o"><span>${esc(o)}</span>${tag?`<small class="tag">${tag}</small>`:''}</span>`;
+  return open?`<div class="opt ${c}">${inn}</div>`:`<button class="opt" data-${act}="${i}">${inn}</button>`}).join('');
+const why=b=>`<div lang="${st.lang}"><p><b>${esc(b.ex.s[st.lang])}</b></p><p style="margin-top:8px">${esc(b.ex.y[st.lang])}</p><ul class="why">${Object.entries(b.ex.w[st.lang]||{}).map(([k,v])=>`<li><b>${k}.</b> ${esc(v)}</li>`).join('')}</ul></div>`;
+/* question 13 of a 20-question practice; 12 earlier ones are already answered */
+const MISS=[3,7,10];
+const cells=tag=>Array.from({length:20},(_,i)=>{const n=i+1,k=i-12,a=st.ans[k];let c='';
+  if(i<12)c=MISS.includes(n)?'x':'d';else if(a!==undefined)c=a===Q[k].a?'d':'x';if(k===st.qi)c='c';return `<${tag} class="${c}">${n}</${tag}>`}).join('');
+const done=()=>12+Object.keys(st.ans).length;
+const doms=()=>D.map(d=>`<button data-dom="${d.i}" aria-pressed="${st.dom.includes(d.i)}">${d.n}</button>`).join('');
+const range=()=>`<input type="range" min="1" max="327" value="${st.count}" aria-label="Number of questions" data-range>`;
+const hist=chip=>`<table><thead><tr><th>Date</th><th>Mode</th><th>Correct</th><th>Score</th><th class="hl">Time</th></tr></thead><tbody>${HIST.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td class="num">${h[2]}</td><td class="num">${chip(h[3])}</td><td class="num hl">${h[4]}</td></tr>`).join('')}</tbody></table>`;
+const NAV=[['home','Home'],['cards','Flashcards'],['guide','Exam guide'],['about','About']];
+const nav=cur=>`<header class="nav"><button class="brand" data-go="home">CAPM Practice Room</button><nav aria-label="Main">${NAV.map(([k,t])=>`<button data-go="${k}"${k===cur?' aria-current="page"':''}>${t}</button>`).join('')}</nav></header>`;
+const flagB=()=>`<button class="b" data-flag aria-pressed="${!!st.flag[st.qi]}">${st.flag[st.qi]?'Flagged':'Flag'}</button>`;
+const step=()=>`<button class="b" data-q="-1" ${st.qi?'':'disabled style="opacity:.45"'}>Previous</button><span class="sp"></span>${flagB()}<button class="b p" data-q="1">${st.qi<Q.length-1?'Next question':'See results'}</button>`;
+const cardActs=()=>st.flip?`<button class="b" data-mark="again">Review again</button><button class="b p" data-mark="know">Know it</button>`:`<button class="b p" data-flip>Show answer</button>`;
+
+const V={
+A:{
+home:()=>`<div class="in">${nav('home')}
+<div class="hero"><h1>Practice for the CAPM exam</h1><p>396 questions with full explanations in English and Vietnamese. Free, no sign-up.</p></div>
+<div class="board">
+<section class="lane"><h2>Learn <span>${st.know} of 69</span></h2><div class="st grow" style="--c:var(--y)"><h3>Flashcards</h3><p>69 cards for the key terms. ${st.again} are waiting for another look.</p><div class="dots">${Array.from({length:23},(_,i)=>`<i class="${i<Math.round(st.know/3)?'on':''}"></i>`).join('')}</div><button class="b p" data-go="cards">Study cards</button></div><div class="st" style="--c:var(--y)"><h3>Exam guide</h3><p>How the real exam works, in five minutes.</p><button class="b" data-go="guide">Read</button></div></section>
+<section class="lane"><h2>Practice <span>327 matching</span></h2><div class="st grow" style="--c:var(--s)"><h3>Custom practice</h3><div><span class="cnt num" data-count>${st.count}</span> questions</div>${range()}<div class="dom">${doms()}</div><p>See the answer after each question.</p><button class="b p" data-go="exam">Start practice</button></div></section>
+<section class="lane"><h2>Mock exam <span>3 hours</span></h2><div class="st grow" style="--c:var(--p)"><h3>Full mock exam</h3><div><span class="cnt num">150</span> questions</div><p>Weighted like the real exam, with an optional 10-minute break after question 75.</p><p>Answers appear after you submit.</p><button class="b p" data-go="exam">Start the exam</button></div></section>
+<section class="lane"><h2>Review <span>42 to fix</span></h2><div class="st grow" style="--c:var(--g)"><h3>Mistakes</h3><div><span class="cnt num">42</span> questions</div><p>Each one leaves this list when you get it right.</p><button class="b p" data-go="exam">Review mistakes</button></div><div class="st" style="--c:var(--g)"><h3>Last mock: 74%</h3><p>Weakest: Predictive, 65%.</p><button class="b" data-go="result">Open results</button></div></section>
+</div>
+<section class="sheet done"><h2>Done</h2>${hist(p=>`<span class="chip" style="--c:var(--${p>=75?'g':'y'})">${p}%</span>`)}</section></div>`,
+exam:()=>{const b=Q[st.qi],a=st.ans[st.qi],open=a!==undefined;return `<div class="in">
+<div class="top"><b>Custom practice</b><div class="num"><small>Question</small><b>${st.qi+13} of 20</b></div><div class="num hl"><small>Time</small><b>12:48</b></div><span class="sp"></span><button class="b" data-go="home">Pause</button><button class="b p" data-go="result">Submit</button></div>
+<div class="tiles num" aria-label="${done()} of 20 answered">${cells('i')}</div>
+<div class="ex"><section class="sheet"><div class="chips"><span class="chip" style="--c:var(--s)">${D[b.d-1].n}</span><span class="chip" style="--c:var(--y)">${LV[b.lv]}</span><span class="chip" style="--c:var(--p)">Task ${b.t}</span></div><p class="q">${esc(b.q)}</p>${opts(b,a,'pick',open)}<div class="acts">${step()}</div></section>
+<aside class="st side" style="--c:var(--${open?(a===b.a?'g':'p'):'y'})">${open?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${a===b.a?'Correct':'Answer: '+L[b.a]}</h3>${lang()}</div>${why(b)}`:`<h3>Pick an answer</h3><p>The explanation lands here, in English or Vietnamese, next to the question.</p><p>Keys: A to D to answer, arrows to move, F to flag.</p>`}</aside></div></div>`},
+cards:()=>{const c=K[st.ki];return `<div class="in">${nav('cards')}<div class="hero"><h1>Learn the key terms</h1><p>Every card you answer moves to one of the two piles.</p></div>
+<div class="piles"><section class="lane side"><h2>Review again <span class="num">${st.again}</span></h2>${['Lag and lead','Rolling wave planning','Residual risk'].map(x=>`<div class="mini" style="--c:var(--p)">${x}</div>`).join('')}</section>
+<section class="st deck" style="--c:var(--y)"><div class="chips"><span>Card ${st.ki+1} of 69</span><span>${D[c.d-1].n}</span><span>Task ${c.t}</span></div><h2>${esc(c.q)}</h2><div>${opts(c,st.kp,'kpick',st.flip)}</div>${st.flip?`<div style="display:flex;justify-content:space-between;gap:12px"><p lang="${st.lang}">${esc(c.ex.s[st.lang])}</p>${lang()}</div>`:''}<div class="acts" style="margin-top:auto">${cardActs()}</div></section>
+<section class="lane side"><h2>Know it <span class="num">${st.know}</span></h2>${['Sprint review','Work package','Product owner','Critical path'].map(x=>`<div class="mini" style="--c:var(--g)">${x}</div>`).join('')}</section></div></div>`},
+result:()=>`<div class="in">${nav('')}<div class="hero"><h1>Full mock exam results</h1><p>20 Dec, 150 questions in 2:31:40. That is 1:01 per question.</p></div>
+<div class="res"><section class="st" style="--c:var(--y)"><div class="big num">74%</div><p style="font-size:18px"><b>111 correct</b>, 36 incorrect, 3 unanswered</p><p>${VERDICT}</p><button class="b p" data-go="exam">Retry 39 mistakes</button></section>
+<section class="sheet"><h2 style="font-size:20px">By domain, against the 70% mark</h2><div class="stackrow">${D.map(d=>`<div><div class="tower"><i class="num" style="height:${d.p}%;--c:var(--${d.p>=70?'g':'p'})">${d.p}%</i></div><p><b>${d.n}</b><br>${d.c}/${d.t}</p></div>`).join('')}</div></section></div>
+<section class="lane" style="margin-top:14px"><h2>Study next</h2><div class="three" style="margin:0">${WEAK.map(w=>`<div class="st" style="--c:var(--p)"><h3>${w[1]}</h3><p>Task ${w[0]}. ${w[2]} of ${w[3]} correct.</p><button class="b" data-go="exam">Practice ${w[0]}</button></div>`).join('')}</div></section></div>`
+},
+B:{
+home:()=>`<div class="in">${nav('home')}
+<div class="hero"><h1>Practice for the <mark>CAPM exam</mark></h1><p>396 questions with full explanations in English and Vietnamese, following the exam outline of 2023. Free, no sign-up.</p></div>
+<section class="slab"><div class="hd"><h2>Full mock exam, 150 questions</h2><button class="b p" data-go="exam">Start the exam</button></div>
+<div class="gantt"><div><b>Section 1</b>Questions 1–75</div><div class="br" aria-hidden="true"></div><div class="brt">10-minute break, optional. The clock stops.</div><div class="s2"><b>Section 2</b>Questions 76–150</div><div class="rule num" style="background:none;color:#111;min-height:0;padding:6px 0 0"><span>0:00</span><span>1:30</span><span>3:00</span></div></div></section>
+<div class="rows">
+<section class="rw"><h2>Custom practice</h2><div class="setup"><div class="ln">${range()}<output class="num" data-count>${st.count}</output></div><div class="doms">${doms()}</div></div><button class="b p" data-go="exam">Start practice</button></section>
+<section class="rw"><h2>Flashcards</h2><p>69 key terms. You know ${st.know}, and ${st.again} need another look.</p><button class="b" data-go="cards">Study cards</button></section>
+<section class="rw"><h2>Review mistakes</h2><p>42 questions you got wrong or skipped. Each leaves the list once you get it right.</p><button class="b" data-go="exam">Review 42</button></section></div>
+<section class="sec"><h2>History</h2>${hist(p=>p>=75?`<b>${p}%</b>`:`<b><mark>${p}%</mark></b>`)}</section></div>`,
+exam:()=>{const b=Q[st.qi],a=st.ans[st.qi],open=a!==undefined;return `<div class="in">
+<div class="xt"><span class="big num">12:48</span><span class="hl">Custom practice</span><span class="num">${done()} of 20 answered</span><span class="sp"></span><button class="b" data-go="home">Pause</button><button class="b p" data-go="result">Submit</button></div><div class="ticks" aria-hidden="true">${cells('i').replace(/>\d+</g,'><')}</div>
+<div class="paper"><aside><div class="no num">${st.qi+13}</div><div>Domain<b>${D[b.d-1].n}</b></div><div>Level<b>${LV[b.lv]}, task ${b.t}</b></div></aside><section><p class="q">${esc(b.q)}</p><div class="opts">${opts(b,a,'pick',open)}</div>${open?`<div class="exp"><div class="hd"><h3>${a===b.a?'Correct':'Not quite. The answer is '+L[b.a]}</h3>${lang()}</div>${why(b)}</div>`:''}<div class="acts">${step()}</div></section></div></div>`},
+cards:()=>{const c=K[st.ki];return `<div class="in">${nav('cards')}<div class="hero" style="padding-bottom:0"><h1 style="font-size:clamp(36px,5cqw,60px)">Learn the key terms</h1><div><p><b class="num">${st.know}</b> known, <mark><b class="num">${st.again}</b> to review again</mark>, ${69-st.know-st.again} new</p><div class="tally"><i class="kn" style="width:${st.know/.69}%"></i><i class="ag" style="width:${st.again/.69}%"></i></div></div></div>
+<section class="index"><div class="hd"><span>Card ${st.ki+1} of 69</span><span>${D[c.d-1].n}</span><span>Task ${c.t}</span></div><div class="bd"><div><p class="q">${esc(c.q)}</p>${st.flip?`${lang()}<p lang="${st.lang}" style="margin-top:12px;font-size:17px">${esc(c.ex.s[st.lang])}</p>`:''}</div><div class="opts">${opts(c,st.kp,'kpick',st.flip)}</div></div></section><div class="acts"><button class="b" data-k="-1">Previous</button><span class="sp"></span>${cardActs()}</div></div>`},
+result:()=>`<div class="in">${nav('')}<section class="score"><div class="big num"><mark>74</mark></div><div><h1>74% on the full mock exam</h1><p style="font-size:18px">111 correct, 36 incorrect, 3 unanswered. You used 2:31:40, or 1:01 per question.</p><p style="margin-top:8px">${VERDICT}</p><div class="acts"><button class="b p" data-go="exam">Retry 39 mistakes</button><button class="b" data-go="exam">Retake all 150</button></div></div></section>
+<section class="sec" style="margin-top:0"><h2>By domain</h2><div style="border-top:2px solid var(--line)">${D.map(d=>`<div class="bar ${d.p<70?'lo':''}"><b>${d.n}</b><div class="tr"><i style="width:${d.p}%"></i></div><b class="num">${d.p}%, ${d.c}/${d.t}</b></div>`).join('')}</div><p style="margin-top:10px;font-size:15px;color:var(--mut)">The red line is the 70% reference mark. PMI does not publish its passing score.</p></section>
+<section class="sec"><h2>Study these tasks first</h2><div style="border-top:2px solid var(--line)">${WEAK.map(w=>`<div class="rw" style="padding:14px 0"><b>${w[1]}</b><span>Task ${w[0]}, ${w[2]} of ${w[3]} correct</span><button class="b" data-go="exam">Practice ${w[0]}</button></div>`).join('')}</div></section></div>`
+}};
+
+/* option C uses a side menu */
+const IC={home:'<path d="M4 11l8-7 8 7v9H4z"/>',exam:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',cards:'<path d="M4 8h12v12H4zM8 8V4h12v12h-4"/>',guide:'<path d="M12 6c-3-2-6-2-8-1v13c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1zM12 6v13"/>',result:'<path d="M5 20V11M12 20V4M19 20v-6"/>'};
+const side=(cur,mid)=>`<aside class="sd"><button class="brand" data-go="home">CAPM<br> Practice Room</button>${mid||`<nav aria-label="Main">${[['home','Home'],['exam','Practice'],['cards','Cards'],['result','Results'],['guide','Guide']].map(([k,t])=>`<button data-go="${k}"${k===cur?' aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('')}</nav>`}<p class="foot">Free, no sign-up. Your progress stays in this browser.</p></aside>`;
+const ring=(p,x='')=>`<div class="ring" style="--v:${p};${x}"><b class="num">${p}%</b></div>`;
+V.C={
+home:()=>side('home')+`<div class="mn"><h1>Practice for the CAPM exam</h1>
+<section class="cont"><div><h2>Practice in progress: 12 of 20 answered</h2><p style="margin-top:8px">Custom practice, 12:48 so far. Pick up at question 13.</p><div class="go"><button class="b p" data-go="exam">Resume</button><button class="b" data-toast="Discard">Discard</button></div></div>${ring(60)}</section>
+<div class="sh"><h2>Where you stand</h2><p>From your last mock, 74%. The reference mark is 70%.</p></div>
+<div class="doms">${D.map(d=>`<button class="dm" data-go="result">${ring(d.p,`--rc:var(--${d.p<70?'hot':'rg'})`)}<div><strong>${d.n}</strong><span>${d.w}% of the exam${d.p<70?', below the mark':''}</span></div></button>`).join('')}</div>
+<div class="sh"><h2>Start something new</h2></div>
+<div class="duo"><section class="pn"><h2>Custom practice</h2><div class="ln">${range()}<output class="num" data-count>${st.count}</output></div><div class="pills">${doms()}</div><button class="b p" data-go="exam">Start practice</button></section>
+<section class="pn dk"><h2>Full mock exam</h2><p>150 questions in 3 hours, weighted like the real exam, with a break after question 75.</p><button class="b" data-go="exam">Start the exam</button></section>
+<section class="pn"><h2>Review mistakes</h2><p>42 questions you got wrong or skipped.</p><button class="b" data-go="exam">Review 42</button></section>
+<section class="pn"><h2>Flashcards</h2><p>You know ${st.know} of 69 key terms.</p><button class="b" data-go="cards">Study cards</button></section></div>
+<div class="sh"><h2>History</h2></div>${hist(p=>`<b>${p}%</b>`)}</div>`,
+exam:()=>{const b=Q[st.qi],a=st.ans[st.qi],open=a!==undefined;return side('',`<div class="clock"><b class="num">12:48</b><span>${done()} of 20 answered</span></div><div class="dots num" aria-hidden="true">${cells('i')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 6px"><button class="b" style="background:#ffc4de;color:#3b1235" data-go="result">Submit</button><button class="b" style="background:#ffffff1c;color:#fbeaf4" data-go="home">Pause</button></div>`)+`<div class="mn focus"><div class="meta"><b style="color:var(--hot)">Question ${st.qi+13}</b><span>${D[b.d-1].n}</span><span>${LV[b.lv]}</span><span>Task ${b.t}</span></div><p class="q">${esc(b.q)}</p>${opts(b,a,'pick',open)}${open?`<div class="exp"><div class="hd"><h3>${a===b.a?'Correct':'The answer is '+L[b.a]}</h3>${lang()}</div>${why(b)}</div>`:''}<div class="acts">${step()}</div></div>`},
+cards:()=>{const c=K[st.ki];return side('cards')+`<div class="mn"><div class="sh" style="margin-top:0"><h1>Learn the key terms</h1><p class="num">${st.know} known, ${st.again} to review again</p></div><section class="fc"><div class="meta"><span>Card ${st.ki+1} of 69</span><span>${D[c.d-1].n}</span><span>Task ${c.t}</span></div><h2>${esc(c.q)}</h2><div class="two">${opts(c,st.kp,'kpick',st.flip)}</div>${st.flip?`<div class="hd" style="margin:20px 0 0;align-items:start"><p lang="${st.lang}">${esc(c.ex.s[st.lang])}</p><div style="--bg:#ffffff17;--pri:#ffc4de;--prit:#3b1235;flex:none">${lang()}</div></div>`:''}</section><div class="acts"><button class="b" data-k="-1">Previous</button><span class="sp"></span>${cardActs()}</div></div>`},
+result:()=>side('result')+`<div class="mn"><section class="rs">${ring(74)}<div><h1>Full mock exam results</h1><p style="margin-top:12px;font-size:17px">111 correct, 36 incorrect, 3 unanswered. 2:31:40 in total, 1:01 per question.</p><p style="margin-top:8px"><b>${VERDICT}</b></p><div class="acts"><button class="b p" data-go="exam">Retry 39 mistakes</button><button class="b" data-go="exam">Retake all 150</button></div></div></section>
+<div class="sh"><h2>By domain</h2><p>70% is a reference mark. PMI does not publish its passing score.</p></div><div class="doms">${D.map(d=>`<div class="dm">${ring(d.p,`--rc:var(--${d.p<70?'hot':'rg'})`)}<div><strong>${d.n}</strong><span>${d.c} of ${d.t} correct</span></div></div>`).join('')}</div>
+<div class="sh"><h2>Study these tasks first</h2></div>${WEAK.map(w=>`<div class="tk"><div><b>${w[1]}</b><br><span>Task ${w[0]}, ${w[2]} of ${w[3]} correct</span></div><button class="b" data-go="exam">Practice ${w[0]}</button></div>`).join('')}</div>`};
+
+/* comparison notes */
+const INFO={
+A:{c:['#2743e3','#ffe14d','#a9dcff','#ffb3d1','#b9f0c2'],f:'Lexend',d:'Trang chủ thành bảng kanban: Learn, Practice, Mock exam, Review. Mỗi chế độ là một tờ giấy nhớ, còn flashcard chuyển sang cột “Know it” hoặc “Review again”.',h:'Người học thấy ngay thứ tự nên làm, và giao diện dùng đúng ngôn ngữ của project management. Trẻ và dễ nhớ nhất.',r:'Nhiều màu nhất, nên có thể kém trang trọng với người thích giao diện thi nghiêm túc.',e:'Vừa: dựng lại trang chủ và trang flashcards.'},
+B:{c:['#ffffff','#111111','#ffe500','#f3f3f3','#d4d4d4'],f:'Inter Tight và Inter',d:'Tờ đề thi trắng đen với một cây bút dạ quang vàng. Bài thi 3 giờ được vẽ thành timeline kiểu Gantt, đáp án đang rê chuột được tô vàng.',h:'Chữ lớn, ít khung viền, ít gây phân tâm nhất khi làm 150 câu. Màu vàng chỉ xuất hiện ở chỗ cần chú ý.',r:'Khá tối giản, nên phụ thuộc nhiều vào chữ và khoảng trắng.',e:'Thấp nhất: chủ yếu đổi CSS, thêm timeline.'},
+C:{c:['#3b1235','#ffc4de','#d42a7c','#f4e6f1','#ffffff'],f:'Be Vietnam Pro',d:'Dashboard có menu bên trái. Bài đang làm dở và điểm từng domain nằm trên cùng; khi làm bài, menu biến thành đồng hồ và bảng số câu.',h:'Hợp nhất với người quay lại nhiều lần, vì tiến độ là thứ thấy đầu tiên. Ấm và khác hẳn các trang luyện thi màu xanh.',r:'Người mới chưa có dữ liệu sẽ cần một trạng thái trống được thiết kế riêng.',e:'Cao nhất: đổi khung điều hướng và cách tổng hợp tiến độ.'}};
+
+const app=(o,s)=>`<div class="frame"><div class="app ${o}" data-th="${st.t}" lang="en">${V[o][s]()}</div></div>`;
+const main=$('#main'),hot=window.claude?.hot;
+const seg=(id,a,cur)=>{$('#'+id).innerHTML=a.map(([k,t])=>`<button data-set="${id}" data-v="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')};
+function shell(){seg('opts',[['','Tổng quan'],...Object.keys(O).map(k=>[k,k+'. '+O[k].n])],st.o);
+  $('#scr').hidden=$('#wid').hidden=!st.o;$('#scr').style.display=$('#wid').style.display=st.o?'':'none';
+  seg('scr',S,st.s);seg('wid',[['full','Máy tính'],['phone','Điện thoại']],st.w);seg('thm',[['light','Sáng'],['dark','Tối']],st.t)}
+function fit(){document.querySelectorAll('.th').forEach(t=>{$('.frame',t).style.transform=`scale(${t.clientWidth/1280})`})}
+function draw(){shell();
+  if(st.o){main.innerHTML=`<div class="stage ${st.w==='phone'?'phone':''}">${app(st.o,st.s)}</div><p class="note">Điểm số, lịch sử và tiến độ trong mockup là số liệu mẫu. Câu hỏi và giải thích lấy từ ngân hàng câu hỏi thật của app.</p>`;return}
+  main.innerHTML=`<div class="over"><h1>Ba hướng thiết kế mới cho CAPM Practice Room</h1><p>Bấm vào một màn hình để mở bản tương tác: chọn đáp án, đổi EN/VI, lật flashcard, thử sáng/tối và bản điện thoại. Điểm số trong mockup là số liệu mẫu.</p><div class="cols">${Object.keys(O).map(o=>{const n=INFO[o];return `<section class="col"><h2>${o}. ${O[o].n}</h2><p>${n.d}</p><div class="sw" role="img" aria-label="Bảng màu: ${n.c.join(', ')}">${n.c.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="thumbs">${S.map(([s,t])=>`<div class="th"><div inert>${app(o,s)}</div><button data-open="${o}" data-s="${s}" aria-label="Mở ${O[o].n}, ${t}"><span>${t}</span></button></div>`).join('')}</div><dl><div><dt>Điểm mạnh</dt><dd>${n.h}</dd></div><div><dt>Cần cân nhắc</dt><dd>${n.r}</dd></div><div><dt>Công sức áp dụng</dt><dd>${n.e}</dd></div><div><dt>Font</dt><dd>${n.f}</dd></div></dl></section>`}).join('')}</div></div>`;fit()}
+let tt;const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',2600)};
+function url(){try{history.replaceState(null,'',st.o?`#${st.o}-${st.s}`:'#overview')}catch(e){}}
+function go(s,top=true){if(!V.A[s]){toast('Trang này chưa có trong mockup.');return}st.s=s;url();draw();if(top)scrollTo(0,0)}
+const mv=n=>{st.ki=(st.ki+n+K.length)%K.length;st.kp=null;st.flip=false;draw()};
+const nextQ=n=>{if(n>0&&st.qi===Q.length-1)return go('result');st.qi=Math.max(0,st.qi+n);draw();scrollTo(0,0)};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.set){const k={opts:'o',scr:'s',wid:'w',thm:'t'}[d.set],ch=k==='o'||k==='s';st[k]=d.v;url();draw();if(ch)scrollTo(0,0);$(`[data-set="${d.set}"][data-v="${d.v}"]`)?.focus({preventScroll:true})}
+  else if(d.open){st.o=d.open;go(d.s)}
+  else if(d.go)go(d.go);
+  else if(d.lang){st.lang=d.lang;draw();$(`[data-lang="${d.lang}"]`)?.focus({preventScroll:true})}
+  else if(d.pick!==undefined){st.ans[st.qi]=+d.pick;draw()}
+  else if(d.kpick!==undefined){st.kp=+d.kpick;st.flip=true;draw()}
+  else if('flip' in d){st.flip=true;draw()}
+  else if(d.mark){st[d.mark]=Math.min(69-st[d.mark==='know'?'again':'know'],st[d.mark]+1);mv(1)}
+  else if(d.k)mv(+d.k);
+  else if('flag' in d){st.flag[st.qi]=!st.flag[st.qi];draw()}
+  else if(d.q)nextQ(+d.q);
+  else if(d.dom){const n=+d.dom;st.dom=st.dom.includes(n)?st.dom.filter(x=>x!==n):[...st.dom,n];draw();$(`[data-dom="${n}"]`)?.focus({preventScroll:true})}
+  else if(d.toast)toast('Mockup: chưa gắn chức năng này.')});
+document.addEventListener('input',e=>{if('range' in e.target.dataset){st.count=+e.target.value;document.querySelectorAll('[data-count]').forEach(x=>x.textContent=st.count)}});
+document.addEventListener('keydown',e=>{if(!st.o||st.s!=='exam'||e.metaKey||e.ctrlKey||e.altKey)return;const i='abcd'.indexOf(e.key.toLowerCase());
+  if(e.key.length===1&&i>=0&&st.ans[st.qi]===undefined){st.ans[st.qi]=i;draw()}else if(e.key==='ArrowRight')nextQ(1);else if(e.key==='ArrowLeft')nextQ(-1);else if(e.key==='f'){st.flag[st.qi]=!st.flag[st.qi];draw()}});
+const fromHash=()=>{const m=location.hash.match(/^#([ABC])-(home|exam|cards|result)$/);if(m){st.o=m[1];st.s=m[2]}else if(location.hash==='#overview')st.o=''};
+addEventListener('hashchange',()=>{fromHash();draw()});addEventListener('resize',fit);
+const start=s=>{if(s&&s.s)Object.assign(st,s);fromHash();draw()};
+hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
