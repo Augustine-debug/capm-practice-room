@@ -759,6 +759,9 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
  .opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}}
 .dialog,.breakbox{border-radius:22px;padding:28px}.dialog h3{font-size:25px}
 .foot{border-top:2px solid var(--ink)}
+/* home figures: beside the title when there is room, otherwise one small line under it */
+@container (min-width:1061px){.mast:has(.homespec){flex-wrap:nowrap}.homespec{flex:none;flex-wrap:nowrap}}
+@container (min-width:641px) and (max-width:1060px){.mast:has(.homespec){gap:12px;padding-block:28px 26px}.homespec{gap:4px 18px;div{flex-direction:row;align-items:baseline;gap:5px}b{font-size:15px!important;letter-spacing:0!important}}}
 @container (max-width:640px){.mast{padding-block:22px 28px}.mode,.mode.wide,.big,.panel{padding:20px}.qcard,.fccard{padding:18px}.ritem{padding:18px 16px}.topnav .links a{padding:6px 11px}.topnav .links{margin-left:-11px}
  .qnav .btn{padding:8px 6px}.fcback{padding:16px}.fcopt,.fcopts li:not(:has(.fcopt)),.opt{font-size:16px;padding:10px 12px}.bar{padding-block:10px}.bar .btn{min-height:40px}}
 }
