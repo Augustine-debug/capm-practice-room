@@ -15,7 +15,7 @@ const need=b=>multi(b)?b.a.length:1;
 const okAns=(v,b)=>v!==undefined&&(multi(b)?Array.isArray(v)&&v.length===b.a.length&&v.every(i=>b.a.includes(i)):v===b.a);
 const isAns=(b,i)=>multi(b)?b.a.includes(i):i===b.a;
 const picked=(v,i)=>Array.isArray(v)?v.includes(i):v===i;
-const APP_VERSION="1.0", APP_RELEASED="November 2026";   // shown in the footer; bump with each GitHub release
+const APP_VERSION="1.1", APP_RELEASED="December 2026";   // shown in the footer; bump with each GitHub release
 const BANK_V=1;   // question-bank version, stored with each attempt
 const MOCK_N={1:54,2:26,3:30,4:40}; // full mock: 150 questions drawn by ECO domain weight
 /* questions that share one set of facts (same "context") form a group: they are drawn together and kept side by side */
@@ -471,7 +471,7 @@ function resultHTML(){
   <header class="mast"><div><div class="label">${modeName[S.mode]} · ${n} question${n===1?"":"s"}${S.t?" · "+when(S.t):""}</div><h1 id="resTitle" tabindex="-1">${S.fromHistory?"Review":"Results"}</h1></div>
     <div class="spec"><div><b>${fmt(S.elapsed)}</b><small>time used</small></div><div><b>${n?fmt(S.elapsed/n):"0:00"}</b><small>per question</small></div></div></header>
   <section class="score">
-    <div class="big"><div class="label">Score</div><div class="pct" style="color:var(--${pctClass(p)==="mid"?"flag":pctClass(p)})">${p}%</div>
+    <div class="big"><div class="label">Score</div><div class="pct">${p}%</div>
       <ul class="sub"><li><b>${c}</b> correct</li><li><b>${n-c-skipped}</b> incorrect</li><li><b>${skipped}</b> unanswered</li></ul><p class="verdict">${verdict}</p>
       <div class="actions scoreacts">${actionBtns(true)}</div></div>
     <div class="panel"><h2>By domain</h2>${byD}<h2 style="margin-top:6px">By difficulty</h2>${byL}
