@@ -249,7 +249,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @container (max-width:900px){.C.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.C .sd{padding:14px 16px;gap:12px}.C .sd nav{grid-template-columns:repeat(5,minmax(0,1fr))}.C .sd nav button{flex-direction:column;gap:3px;font-size:13px;padding:7px 2px;text-align:center;justify-content:center}.C .sd .foot{display:none}.C .brand br{display:none}.C .doms{grid-template-columns:repeat(2,minmax(0,1fr))}.C .dots{grid-template-columns:repeat(10,minmax(0,1fr))}.C .clock{display:flex;align-items:baseline;gap:12px;padding:0 6px}.C .clock b{font-size:28px}}
 @container (max-width:700px){.C .mn{padding:22px 16px 32px}.C .cont,.C .duo,.C .rs{grid-template-columns:minmax(0,1fr)}.C .cont,.C .rs{padding:22px}.C .cont .ring{display:none}.C .fc .two{grid-template-columns:minmax(0,1fr)}.C .dm{padding:14px!important}.C .ring{--z:76px}}
 /* ================= D. The app itself: css/style.css, then the new skin ================= */
-.dapp{overflow:clip;min-height:860px;text-align:left}:where(.dapp *){min-width:auto}.th{--sh:0px}.dapp .mlead{display:none}
+.dapp{overflow:clip;min-height:860px;text-align:left}:where(.dapp *){min-width:auto}.th{--sh:0px}
 @media (max-width:760px){.shell{position:static}}
 .dapp{
 /* Layout: exam-console — sticky status bar, question card + numbered navigator rail; home = mode tiles + history ledger */
@@ -684,11 +684,10 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
 .themesw button{border-left:0;border-radius:99px;color:#fff}.themesw button:hover{background:var(--deep);color:#fff}
 .themesw button[aria-pressed="true"]{background:#fff;color:#0b5b63}
 .breakbox .themesw{border-color:var(--line-strong);button{color:var(--ink)}button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}}
-.mast{border:0;padding-block:34px 38px;h1{font-size:clamp(33px,5.2cqw,52px);line-height:1.08;letter-spacing:-.035em}
+.mast{border:0;padding-block:34px 38px;h1{font-size:clamp(33px,4.6cqw,47px);line-height:1.08;letter-spacing:-.035em}
  h1 span{color:#0d2227;background:var(--stroke) center/100% 100% no-repeat;padding:.02em .16em .05em;margin:0 -.04em}
  .label{color:var(--onb)}.spec small{color:var(--onb);font-size:14px}.spec b{font-size:22px;letter-spacing:-.03em}}
-/* home header: one short line in place of the tick list and the figures */
-.trust,.homespec{display:none}.mlead{display:block;margin:14px 0 0;color:var(--onb);font-size:18px;line-height:1.45;max-width:42ch}
+.trust{color:var(--onb);span::before{color:var(--hl)}}
 /* home */
 .resume{border:2px solid var(--accent);border-radius:var(--r);background:var(--accent-soft);padding:16px 20px;.muted{color:var(--ink)}}
 .starthint{border:2px solid var(--accent);background:var(--accent-soft)}
@@ -760,6 +759,9 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
  .opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}}
 .dialog,.breakbox{border-radius:22px;padding:28px}.dialog h3{font-size:25px}
 .foot{border-top:2px solid var(--ink)}
+/* home figures: beside the title when there is room, otherwise one small line under it */
+@container (min-width:1061px){.mast:has(.homespec){flex-wrap:nowrap}.homespec{flex:none;flex-wrap:nowrap}}
+@container (min-width:641px) and (max-width:1060px){.mast:has(.homespec){gap:12px;padding-block:28px 26px}.homespec{gap:4px 18px;div{flex-direction:row;align-items:baseline;gap:5px}b{font-size:15px!important;letter-spacing:0!important}}}
 @container (max-width:640px){.mast{padding-block:22px 28px}.mode,.mode.wide,.big,.panel{padding:20px}.qcard,.fccard{padding:18px}.ritem{padding:18px 16px}.topnav .links a{padding:6px 11px}.topnav .links{margin-left:-11px}
  .qnav .btn{padding:8px 6px}.fcback{padding:16px}.fcopt,.fcopts li:not(:has(.fcopt)),.opt{font-size:16px;padding:10px 12px}.bar{padding-block:10px}.bar .btn{min-height:40px}}
 }
@@ -1133,7 +1135,7 @@ function homeHTML(){
   return `
   <header class="mast">
     <div><div class="label">CAPM · Exam Content Outline 2023</div><h1>Practice for the <span>CAPM</span> exam</h1>
-      <p class="trust"><span>Free</span><span>No sign-up</span><span>${BANK.length} questions with full explanations</span><span>Follows the CAPM ECO 2023</span></p><p class="mlead">${BANK.length} questions with full explanations in English and Vietnamese. Free, no sign-up.</p></div>
+      <p class="trust"><span>Free</span><span>No sign-up</span><span>${BANK.length} questions with full explanations</span><span>Follows the CAPM ECO 2023</span></p></div>
     <div class="spec homespec"><div><b>150</b><small>questions</small></div><div><b>180′</b><small>minutes</small></div><div><b>72″</b><small>per question</small></div><div><b>135</b><small>scored</small></div><div><b>10′</b><small>break after Q75</small></div></div>
   </header>
   ${saved&&!saved.done?`<div class="resume"><div><b>You have an attempt in progress.</b> <span class="muted">${modeName[saved.mode]} · ${Object.keys(saved.ans).length}/${saved.ids.length} answered · ${fmt(saved.elapsed)}</span></div>
@@ -1739,7 +1741,7 @@ const INFO={
 A:{c:['#2743e3','#ffe14d','#a9dcff','#ffb3d1','#b9f0c2'],f:'Lexend',d:'Trang chủ thành bảng kanban: Learn, Practice, Mock exam, Review. Mỗi chế độ là một tờ giấy nhớ, còn flashcard chuyển sang cột “Know it” hoặc “Review again”.',h:'Người học thấy ngay thứ tự nên làm, và giao diện dùng đúng ngôn ngữ của project management. Trẻ và dễ nhớ nhất.',r:'Nhiều màu nhất, nên có thể kém trang trọng với người thích giao diện thi nghiêm túc.',e:'Vừa: dựng lại trang chủ và trang flashcards.'},
 B:{c:['#ffffff','#111111','#ffe500','#f3f3f3','#d4d4d4'],f:'Inter Tight và Inter',d:'Tờ đề thi trắng đen với một cây bút dạ quang vàng. Bài thi 3 giờ được vẽ thành timeline kiểu Gantt, đáp án đang rê chuột được tô vàng.',h:'Chữ lớn, ít khung viền, ít gây phân tâm nhất khi làm 150 câu. Màu vàng chỉ xuất hiện ở chỗ cần chú ý.',r:'Khá tối giản, nên phụ thuộc nhiều vào chữ và khoảng trắng.',e:'Thấp: chủ yếu đổi CSS, thêm timeline.'},
 C:{c:['#3b1235','#ffc4de','#d42a7c','#f4e6f1','#ffffff'],f:'Be Vietnam Pro',d:'Dashboard có menu bên trái. Bài đang làm dở và điểm từng domain nằm trên cùng; khi làm bài, menu biến thành đồng hồ và bảng số câu.',h:'Hợp nhất với người quay lại nhiều lần, vì tiến độ là thứ thấy đầu tiên. Ấm và khác hẳn các trang luyện thi màu xanh.',r:'Người mới chưa có dữ liệu sẽ cần một trạng thái trống được thiết kế riêng.',e:'Cao nhất: đổi khung điều hướng và cách tổng hợp tiến độ.'},
-D:{c:['#0b5b63','#ffe500','#07424a','#edf5f3','#ffffff'],f:'Archivo, Source Sans 3 và JetBrains Mono (như hiện tại)',d:'Giữ nguyên bố cục, thứ tự và mọi chức năng của app hiện tại, chỉ thay lớp áo và rút gọn phần đầu trang chủ còn một câu: dải teal ở đầu trang, vệt dạ quang vàng, nút bo tròn, đáp án hình tròn.',h:'Người đang dùng app không phải làm quen lại, nhưng giao diện tươi và đậm hơn hẳn. Có nút để so trực tiếp với app hiện tại.',r:'Bố cục không đổi, nên khác biệt nằm ở màu, chữ và hình khối chứ không ở cách dùng.',e:'Thấp nhất: thêm CSS và một dòng chữ ở đầu trang chủ. Không thêm thư viện, ảnh hay hiệu ứng chuyển động.'}};
+D:{c:['#0b5b63','#ffe500','#07424a','#edf5f3','#ffffff'],f:'Archivo, Source Sans 3 và JetBrains Mono (như hiện tại)',d:'Giữ nguyên bố cục, thứ tự và mọi chức năng của app hiện tại, chỉ thay lớp áo: dải teal ở đầu trang, vệt dạ quang vàng, nút bo tròn, đáp án hình tròn.',h:'Người đang dùng app không phải làm quen lại, nhưng giao diện tươi và đậm hơn hẳn. Có nút để so trực tiếp với app hiện tại.',r:'Bố cục không đổi, nên khác biệt nằm ở màu, chữ và hình khối chứ không ở cách dùng.',e:'Thấp nhất: chỉ thêm CSS, không sửa HTML hay JavaScript. Không thêm thư viện, ảnh hay hiệu ứng chuyển động.'}};
 
 const app=(o,s)=>o==='D'?`<div class="frame" data-d="${s}"></div>`:`<div class="frame"><div class="app ${o}" data-th="${st.t}" lang="en">${V[o][s]()}</div></div>`;
 const main=$('#main'),hot=window.claude?.hot;
