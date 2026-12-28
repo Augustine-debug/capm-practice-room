@@ -119,7 +119,7 @@ legend{padding:0;margin-bottom:8px}
 
 .ledger{margin-top:28px}
 .ledger h2{font-size:28px;margin-bottom:10px}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.tablewrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .tablewrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:520px}
 table.hist{min-width:720px}
@@ -207,7 +207,7 @@ h3.qnum{margin:0;text-transform:uppercase}
 .qnav .grp{display:flex;gap:10px;flex-wrap:wrap}
 .hint{font-size:13px;color:var(--muted);margin-top:14px}
 
-.rail{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 92px);max-height:calc(100vh - 120px);display:flex;flex-direction:column;gap:12px;min-width:0}
+.rail{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 104px);max-height:calc(100vh - 156px);display:flex;flex-direction:column;gap:12px;min-width:0}
 .rail .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow-y:auto;padding:3px}
 .rail .label{font-family:var(--f-display);font-weight:800;font-size:18px;line-height:normal;letter-spacing:-.01em;color:var(--ink)}
 .cell{aspect-ratio:1;max-width:100%;border:2px solid var(--line-strong);border-radius:50%;background:none;font-family:var(--f-mono);font-size:12px;font-weight:700;display:grid;place-items:center;position:relative;padding:0}
@@ -221,6 +221,8 @@ h3.qnum{margin:0;text-transform:uppercase}
 .legend i{width:11px;height:11px;border-radius:50%;border:1px solid var(--line-strong);background:var(--sunk);display:inline-block}
 .legend i.a{background:var(--accent);border-color:var(--accent)} .legend i.f{background:var(--hl);border-color:var(--ink)}
 .railtoggle{display:none}
+/* tablets and narrow windows: without the mode name the bar stays on one line, so it never covers the navigator */
+@media (min-width:481px) and (max-width:1000px){.bar .title{display:none}}
 .cell.locked{opacity:.38;cursor:not-allowed}
 .chip.eco{color:var(--accent);background:var(--accent-soft);font-family:var(--f-mono);font-size:12.5px}
 .chip.new{color:var(--flag);background:var(--flag-soft)}
@@ -273,7 +275,7 @@ h3.qnum{margin:0;text-transform:uppercase}
 .track{--ok:var(--accent);--flag:var(--hl);height:16px;background:var(--sunk);border:1px solid var(--line);border-radius:9px;position:relative;overflow:hidden}
 .tgrp .track{height:12px}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:9px}
-.track .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:70%}
+.track .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);box-shadow:0 0 0 1px var(--surface);left:70%}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 14px}
 .tab{border:2px solid var(--line-strong);background:var(--surface);padding:7px 15px;min-height:40px;border-radius:999px;font-weight:600;font-size:14px}
@@ -406,7 +408,10 @@ h3.qnum{margin:0;text-transform:uppercase}
 .topnav .themesw button[aria-pressed="true"]:focus-visible,.bar .themesw button[aria-pressed="true"]:focus-visible{outline-color:#0b5b63}
 .topnav .links{margin-left:auto}
 @media (max-width:374px){.topnav .brand{font-size:17px}}
-@media (max-width:480px){.topnav .themesw{margin-left:auto}.topnav .links{order:3;width:calc(100% + 11px);margin-left:-11px;gap:0}.topnav .links a{padding:6px 11px;font-size:15px}}
+/* narrow: name and theme switch on the first line, links on the second */
+@media (max-width:767px){.topnav .themesw{margin-left:auto}.topnav .links{order:3;width:calc(100% + 11px);margin-left:-11px;gap:0}.topnav .links a{padding:6px 11px;font-size:15px}}
+/* the related-question page has no title band, so the navigation needs its own space below */
+.topnav:has(+.cardq){padding-bottom:16px}
 /* feedback links (E4) */
 .exfoot{margin-top:10px;display:flex;justify-content:flex-end}
 .exfoot:empty{display:none}
