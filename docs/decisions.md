@@ -98,3 +98,10 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 - **Decision:** keep the modes on the home page (renamed "Home" in the navigation), and add two light touches: a trust line under the title (free, no sign-up, number of questions, ECO 2023) and a dismissible "New here?" tip with a suggested order, shown only to visitors with no history.
 - **Why:** most visitors arrive from a shared link and already know what the app is for; one more page is one more click before the first question, and a free tool loses people at every extra step. A landing page earns its place with SEO, several audiences or something to sell, none of which applies yet.
 - **Revisit when:** GoatCounter shows many visits to `/` but few `start-…` events after launch, which would mean visitors do not see where to begin.
+
+## D14 · New look in v1.1: teal header band and highlighter yellow, same layout
+
+- **Context:** the first design was calm but plain. Four directions were tried as interactive mockups (branch `claude/focused-bohr-6swal1`, `docs/mockups/redesign-options.html`).
+- **Options:** a kanban board in cobalt · a black-and-white test paper with a highlighter · a plum dashboard · the current layout with a new teal and highlighter skin.
+- **Decision:** the new skin on the current layout. Teal for the header band and main actions; solid yellow only for what needs attention (the chosen answer, the current question, the score, mistakes to review); pill buttons and round answer letters. Same fonts, no new library, image or animation.
+- **Why:** it looks fresher while nobody has to learn the app again, and it stays as light as before.

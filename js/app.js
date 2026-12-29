@@ -15,7 +15,7 @@ const need=b=>multi(b)?b.a.length:1;
 const okAns=(v,b)=>v!==undefined&&(multi(b)?Array.isArray(v)&&v.length===b.a.length&&v.every(i=>b.a.includes(i)):v===b.a);
 const isAns=(b,i)=>multi(b)?b.a.includes(i):i===b.a;
 const picked=(v,i)=>Array.isArray(v)?v.includes(i):v===i;
-const APP_VERSION="1.0", APP_RELEASED="November 2026";   // shown in the footer; bump with each GitHub release
+const APP_VERSION="1.1", APP_RELEASED="December 2026";   // shown in the footer; bump with each GitHub release
 const BANK_V=1;   // question-bank version, stored with each attempt
 const MOCK_N={1:54,2:26,3:30,4:40}; // full mock: 150 questions drawn by ECO domain weight
 /* questions that share one set of facts (same "context") form a group: they are drawn together and kept side by side */
@@ -114,7 +114,22 @@ function countPage(){if(!PAGE_TITLES[view]||lastCounted===view)return;lastCounte
 function countEvent(name){gc({path:name,title:name,event:true})}
 
 /* ---------- session ---------- */
-function newSession(mode,ids,opt){
+/* An attempt in progress with at least one answer: starting another one would replace it, so ask first */
+function unfinished(){const s=store.get("session",null);return s&&!s.done&&Object.keys(s.ans).length?s:null}
+const attemptLabel=s=>`${modeName[s.mode]} · ${Object.keys(s.ans).length}/${s.ids.length} answered`;
+let pendingStart=null,dialogFrom=null; // the attempt waiting for that answer, and the button that asked for it
+function askReplace(start){pendingStart=start;confirmKind="replace";confirmOpen=true;dialogFrom=document.activeElement;
+  $("#app").insertAdjacentHTML("beforeend",`<div class="overlay" data-act="close"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <h3 id="dlgT">Replace your attempt in progress?</h3>
+    <p style="margin:0">You have an unfinished attempt: <b>${attemptLabel(unfinished())}</b>. Starting a new one deletes it, and it will not be saved to your history. To continue it, choose Keep it, then Resume on Home.</p>
+    <div class="row"><button class="btn" data-act="close">Keep it</button><button class="btn danger" data-act="replaceYes">Start new</button></div>
+  </div></div>`);
+  $(".dialog .btn:not(.danger)")?.focus()}
+function closeDialog(){confirmOpen=false;
+  if(confirmKind!=="replace"){render();return}
+  pendingStart=null;$(".overlay")?.remove();dialogFrom?.focus()}
+function newSession(mode,ids,opt,replaceOk){
+  if(!replaceOk&&unfinished()){askReplace([mode,ids,opt]);return}
   const perm={};ids.forEach(id=>{const r=BANK[id-1].o.map((_,i)=>i);perm[id]=opt.shuffleOpts?shuffle(r):r});
   S={mode,ids,perm,ans:{},flag:{},idx:0,elapsed:0,limit:opt.limit||0,instant:!!opt.instant,started:Date.now(),done:false};
   if(mode==="full"&&ids.length>SEC){S.phase="s1";S.brk=0}
@@ -140,15 +155,25 @@ function go(v){view=v;confirmOpen=false;stopTick();
   if(v==="exam")startTick();
   render();window.scrollTo(0,0);
   if(v==="result")$("#resTitle")?.focus()}
-function startTick(){tick=setInterval(()=>{if(!S||S.done)return;
-  if(S.phase==="break"){S.brk++;if(S.brk%5===0)save();
-    if(S.brk>=BREAK){startSection2();return}
-    const k=$("#brk");if(k)k.textContent=fmt(BREAK-S.brk);return}
-  S.elapsed++;
-  if(S.elapsed%5===0)save();
-  if(S.limit&&S.elapsed>=S.limit){submit();return}
+/* The clock follows real time, not the number of ticks: browsers slow down or stop timers in a background tab
+   or on a locked phone. Leaving the app keeps the clock running; Pause, or closing the app, stops it. */
+let lastTick=0; // the moment up to which time has been counted
+function startTick(){lastTick=Date.now();tick=setInterval(countTime,1000)}
+function countTime(){
+  if(!tick||!S||S.done)return;
+  const now=Date.now();if(now<lastTick)lastTick=now;   // the device clock was set back
+  let d=Math.floor((now-lastTick)/1000);if(!d)return;
+  lastTick+=d*1000;
+  const before=S.elapsed+(S.brk||0);
+  if(S.phase==="break"){S.brk+=d;
+    if(S.brk<BREAK){if(Math.floor(before/5)!==Math.floor((before+d)/5))save();
+      const k=$("#brk");if(k)k.textContent=fmt(BREAK-S.brk);return}
+    d=S.brk-BREAK;S.brk=BREAK;startSection2()}   // the break is over: any time after it belongs to section 2
+  S.elapsed+=d;
+  if(S.limit&&S.elapsed>=S.limit){S.elapsed=S.limit;submit();return}
+  if(Math.floor(before/5)!==Math.floor((before+d)/5))save();
   const t=$("#timer");if(t){const rem=S.limit?S.limit-S.elapsed:S.elapsed;t.querySelector("b").textContent=fmt(rem);
-    t.classList.toggle("low",!!S.limit&&rem<=300)}},1000)}
+    t.classList.toggle("low",!!S.limit&&rem<=300)}}
 function stopTick(){if(tick){clearInterval(tick);tick=null}}
 
 function submit(){
@@ -183,12 +208,15 @@ const when=t=>new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",
 function scopeOf(h){
   if(!h.ids)return "";
   const ds=[...new Set(h.ids.map(id=>BANK[id-1].d))].sort();
-  return ds.length===4?"4 domain":ds.map(d=>"D"+d).join(", ");
+  return ds.length===4?"4 domains":ds.map(d=>"D"+d).join(", ");
 }
 
 /* ---------- views ---------- */
+/* Custom practice choices live in the page, so carry them over when Home is redrawn (theme change, dialogs) */
+function readChoices(){const c=$("#custom");return c&&{on:[...c.querySelectorAll("input[type=checkbox]")].map(i=>[i.id,i.checked]),want:wantCount(),tasks:c.querySelector(".taskpick").open}}
+function writeChoices(k){k.on.forEach(([id,on])=>{document.getElementById(id).checked=on});$("#oCount").dataset.want=k.want;$("#custom .taskpick").open=k.tasks}
 function render(){
-  const app=$("#app");
+  const app=$("#app"),choices=view==="home"?readChoices():null;
   const oldGrid=view==="exam"?$(".rail .grid"):null,gridTop=oldGrid?oldGrid.scrollTop:0;
   if(view==="home")app.innerHTML=navHTML("home")+homeHTML()+footHTML();
   else if(view==="about")app.innerHTML=navHTML("about")+aboutHTML()+footHTML();
@@ -197,7 +225,7 @@ function render(){
   else if(view==="cardq")app.innerHTML=navHTML("cards")+cardQHTML();
   else if(view==="exam")app.innerHTML=examHTML();
   else app.innerHTML=navHTML("result")+resultHTML();
-  if(view==="home")syncCustom();
+  if(view==="home"){if(choices)writeChoices(choices);syncCustom()}
   if(view==="exam")keepNavigatorInView(oldGrid?gridTop:null);
   countPage();
   markScrollRegions();
@@ -293,11 +321,12 @@ function homeHTML(){
     <h3 id="dlgT">Start the full mock exam?</h3>
     <ul class="rules">
       <li><b>150 questions</b>, drawn by the ECO 2023 domain weights.</li>
-      <li><b>180 minutes</b>, counting down while you work. When it reaches zero, the exam is submitted for you.</li>
+      <li><b>180 minutes</b>, counting down even if you leave the app. At zero, the exam is submitted for you.</li>
       <li>After question 75 you can take <b>a break of up to 10 minutes</b>. The exam clock stops during the break.</li>
       <li>Once you end section 1, you <b>cannot return to questions 1–75</b>.</li>
-      <li>Answers and explanations are shown only after you submit. You can pause and resume later.</li>
+      <li>Answers are shown only after you submit. <b>Pause</b> stops the clock; you can resume later.</li>
     </ul>
+    ${unfinished()?`<p class="nomatch"><b>This replaces your attempt in progress</b> (${attemptLabel(unfinished())}). It will not be saved to your history.</p>`:""}
     <div class="row"><button class="btn" data-act="close">Not now</button><button class="btn primary" data-act="startFull">Start exam</button></div>
   </div></div>`:""}
   ${confirmOpen&&confirmKind==="discard"?`<div class="overlay" data-act="close"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT">
@@ -338,9 +367,10 @@ function pool(){
   const ms=["exam","definition"].filter(m=>$("#cm_"+m)?.checked);
   return BANK.filter(b=>ms.includes(b.mode)&&ds.includes(b.d)&&ls.includes(b.lv)&&ts.has(b.t)).map(b=>b.id);
 }
+const wantCount=()=>+($("#oCount").dataset.want||$("#oCount").value); // the number the user chose, even while fewer questions match
 function syncCustom(){
   const p=pool(),r=$("#oCount"),o=$("#oCountOut");if(!r)return;
-  const max=Math.max(1,p.length);r.max=max;if(+r.value>max)r.value=max;
+  const max=Math.max(1,p.length);const want=wantCount();r.dataset.want=want;r.max=max;r.value=Math.min(want,max);
   o.textContent=p.length?r.value:0;
   $("#poolInfo").textContent=`(${p.length} matching)`;
   const off=document.querySelectorAll("#custom .form input[data-d]:not(:checked),#custom .form input[data-l]:not(:checked),#custom .taskgrid input:not(:checked)").length+(+!$("#cm_exam")?.checked)+(+!!$("#cm_definition")?.checked);
@@ -471,7 +501,7 @@ function resultHTML(){
   <header class="mast"><div><div class="label">${modeName[S.mode]} · ${n} question${n===1?"":"s"}${S.t?" · "+when(S.t):""}</div><h1 id="resTitle" tabindex="-1">${S.fromHistory?"Review":"Results"}</h1></div>
     <div class="spec"><div><b>${fmt(S.elapsed)}</b><small>time used</small></div><div><b>${n?fmt(S.elapsed/n):"0:00"}</b><small>per question</small></div></div></header>
   <section class="score">
-    <div class="big"><div class="label">Score</div><div class="pct" style="color:var(--${pctClass(p)==="mid"?"flag":pctClass(p)})">${p}%</div>
+    <div class="big"><div class="label">Score</div><div class="pct">${p}%</div>
       <ul class="sub"><li><b>${c}</b> correct</li><li><b>${n-c-skipped}</b> incorrect</li><li><b>${skipped}</b> unanswered</li></ul><p class="verdict">${verdict}</p>
       <div class="actions scoreacts">${actionBtns(true)}</div></div>
     <div class="panel"><h2>By domain</h2>${byD}<h2 style="margin-top:6px">By difficulty</h2>${byL}
@@ -506,6 +536,7 @@ function pick(orig){const b=q();if(isLocked(b))return;
   save();render()}
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
+  if(view==="cardq"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.target.closest('.topnav a[href="#/cards"]')){e.preventDefault();fcAct("back");return}
   const t=e.target.closest("[data-act],[data-fc],[data-lang],[data-practask],[data-pick],[data-jump],[data-filter],[data-review],[data-delhist],[data-redo],[data-redowrong]");if(!t)return;
   if(t.dataset.delhist){delT=+t.dataset.delhist;confirmKind="delhist";confirmOpen=true;render();$(".dialog .btn:not(.danger)")?.focus();return}
   if(t.dataset.review){const h=fromHistory(+t.dataset.review);if(h){S=h;startReview();go("result")}return}
@@ -523,7 +554,7 @@ document.addEventListener("click",e=>{
   if(a==="close"&&t.classList.contains("overlay")&&e.target!==t)return;
   switch(a){
     case "full":confirmKind="start";confirmOpen=true;render();$(".dialog .primary")?.focus();break;
-    case "startFull":{const ids=fullMockIds();newSession("full",ids,{limit:180*60});break}
+    case "startFull":{const ids=fullMockIds();newSession("full",ids,{limit:180*60},true);break}  // the start dialog has already warned
     case "custom":{const p=pool();const ids=($("#oShuffle").checked?shuffleKeepGroups(p):p).slice(0,+$("#oCount").value);
       newSession("custom",ids,{shuffleOpts:$("#oOpts").checked,instant:$("#oInstant").checked,limit:$("#oTimer").checked?ids.length*72:0});break}
     case "retryAll":{const w=store.get("wrong",[]);if(w.length)newSession("retry",shuffle(w),{instant:true});break}
@@ -542,7 +573,8 @@ document.addEventListener("click",e=>{
     case "flag":{const id=q().id;S.flag[id]=!S.flag[id];save();render();break}
     case "rail":railCollapsed=!railCollapsed;render();break;
     case "ask":confirmKind="submit";confirmOpen=true;render();$(".dialog .primary")?.focus();break;
-    case "close":confirmOpen=false;render();break;
+    case "close":closeDialog();break;
+    case "replaceYes":newSession(...pendingStart,true);break;
     case "submit":submit();break;
     case "pause":save();S=null;go("home");break;
     case "home":S=null;go("home");break;
@@ -557,13 +589,13 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("change",e=>{if(view==="home"&&e.target.matches("input"))syncCustom()});
-document.addEventListener("input",e=>{if(e.target.id==="oCount")$("#oCountOut").textContent=e.target.value});
+document.addEventListener("input",e=>{if(e.target.id==="oCount"){e.target.dataset.want=e.target.value;$("#oCountOut").textContent=e.target.value}});
 document.addEventListener("keydown",e=>{
   // keep keyboard focus inside an open dialog
   if(e.key==="Tab"&&confirmOpen){const d=$(".dialog");if(d){const f=[...d.querySelectorAll("button,a[href],input")].filter(x=>!x.disabled);if(f.length){const first=f[0],last=f[f.length-1];
     if(e.shiftKey&&(document.activeElement===first||!d.contains(document.activeElement))){e.preventDefault();last.focus();return}
     if(!e.shiftKey&&(document.activeElement===last||!d.contains(document.activeElement))){e.preventDefault();first.focus();return}}}}
-  if(view==="home"&&confirmOpen&&e.key==="Escape"){confirmOpen=false;render();return}
+  if(view!=="exam"&&confirmOpen&&e.key==="Escape"){closeDialog();return}
   if(view!=="exam"||!S||S.phase==="break"||e.metaKey||e.ctrlKey||e.altKey)return;
   if(confirmOpen){if(e.key==="Escape"){confirmOpen=false;render()}return}
   const k=e.key.toLowerCase();let pos=-1;
@@ -575,7 +607,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="f"){const id=q().id;S.flag[id]=!S.flag[id];save();render()}
 });
 document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.more")){detailOpen=e.target.open;store.set("detailOpen",detailOpen)}},true);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+document.addEventListener("visibilitychange",()=>{countTime();if(document.hidden)save()}); // catch up at once when the user comes back
 
 
 /* ---------- site navigation, footer and info pages ---------- */
@@ -638,6 +670,7 @@ function aboutHTML(){
 
   <h2>Who made this</h2>
   <p>Built by <b>${esc(SITE.maker)}</b> while preparing for the CAPM, as a free resource for other candidates. ${ext(SITE.github,"GitHub")}${SITE.linkedin?` · ${ext(SITE.linkedin,"LinkedIn")}`:""}</p>
+  <p>AI tools helped build this app and draft its questions, explanations and translations. Not all of it has been checked by a person, so mistakes can remain. If something looks off, check it against PMI's official materials.</p>
   <p>Found a wrong answer or a bug? ${SITE.feedbackForm?ext(SITE.feedbackForm,"Tell us with the feedback form")+" (no email needed) or "+ext(SITE.repo+"/issues","open a GitHub issue"):ext(SITE.repo+"/issues","Report it on GitHub")}. If the app helped you, you can ${ext(SITE.kofi,"buy me a coffee on Ko-fi")}.</p>
   </article>`;
 }
@@ -769,6 +802,7 @@ function cardQHTML(){
 // keyboard and swipe for flashcards
 document.addEventListener("keydown",e=>{if(view!=="cards"||!FC.ids.length||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.target.matches("input,textarea"))return;
+  if(e.key===" "&&e.target.closest("button,summary"))return; // Space presses the focused button, as everywhere else
   const k=e.key.toLowerCase();
   if(e.key===" "){e.preventDefault();fcAct("flip")}else if(e.key==="ArrowRight")fcAct("next");else if(e.key==="ArrowLeft")fcAct("prev");
   else if(k==="k"&&FC.flipped)fcAct("know");else if(k==="r"&&FC.flipped)fcAct("again")});
@@ -783,7 +817,7 @@ function routeFromHash(){
   view=h==="about"?"about":h==="guide"?"guide":h==="cards"?"cards":"home";
   if(view==="cards"&&!FC.ids.length)fcBuild();
 }
-window.addEventListener("hashchange",()=>{if(view==="exam")return;
+window.addEventListener("hashchange",()=>{if(view==="exam")return;confirmOpen=false;
   if(view==="result"){if(location.hash==="#/results")return;S=null;view="home"} // results are saved in history, so leaving is safe
   if(view==="cardq")view="cards";routeFromHash();render();window.scrollTo(0,0)});
 

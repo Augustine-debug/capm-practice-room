@@ -1,6 +1,6 @@
 # PRD: CAPM Practice Room (MVP)
 
-> **Status: Approved** · Version 1.6 · Approved by Duy Nguyễn on 21 November 2026, updated 22 November 2026.
+> **Status: Approved** · Version 1.7 · Approved by Duy Nguyễn on 21 November 2026, updated 29 December 2026.
 > This file is the source of truth for the product requirements. Any change in scope raises the version and gets a line in the [change log](#change-log). Acceptance criteria are tracked in the linked GitHub issues and ticked there when a feature is built and tested.
 
 ## Overview
@@ -48,6 +48,7 @@ Existing · [#10](https://github.com/Augustine-debug/capm-practice-room/issues/1
 - After question 75 a dialog confirms the end of section 1; once confirmed, questions 1–75 are locked.
 - The break screen counts down 10 minutes; the candidate can start section 2 early.
 - When time runs out the exam is submitted automatically.
+- The clock follows real time, also in a background tab or on a locked phone; Pause or closing the app stops it.
 
 ### A4. Pause and resume
 Existing · [#11](https://github.com/Augustine-debug/capm-practice-room/issues/11)
@@ -57,6 +58,7 @@ Existing · [#11](https://github.com/Augustine-debug/capm-practice-room/issues/1
 - The attempt in progress is saved in the browser after every answer.
 - When the app is opened again, the home page offers Resume, returning to the same question with the same time left.
 - The attempt in progress can be discarded, after a confirmation.
+- Starting another attempt while one with answers is in progress asks before replacing it.
 
 ## Epic B: Custom practice and reviewing mistakes
 
@@ -255,7 +257,8 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 
 **Not in the 24 November release** (updated 22 November):
 
-- **v1.1:** drag-and-drop (matching), hot spot and comic strip questions like the real exam ([#26](https://github.com/Augustine-debug/capm-practice-room/issues/26)); sharing results on social media ([#28](https://github.com/Augustine-debug/capm-practice-room/issues/28)).
+- **v1.1 (December 2026):** new look and seven fixes, see the [release notes](release-notes-v1.1.md).
+- **After v1.1:** drag-and-drop (matching), hot spot and comic strip questions like the real exam ([#26](https://github.com/Augustine-debug/capm-practice-room/issues/26)); sharing results on social media ([#28](https://github.com/Augustine-debug/capm-practice-room/issues/28)).
 - **v1.2, not a priority:** using progress on more than one device ([#29](https://github.com/Augustine-debug/capm-practice-room/issues/29)), by exporting and importing history or by signing in. Signing in may mean changing hosting.
 - **Not planned:** offline mode (PWA, [#27](https://github.com/Augustine-debug/capm-practice-room/issues/27)), dropped on 22 November as unnecessary; leaderboards, ads, fees.
 
@@ -270,6 +273,7 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 
 | Version | Date | Change | Approved by |
 |---|---|---|---|
+| 1.7 | 29/12/2026 | v1.1 is now the new look (decision D14) and seven fixes; A3: the clock follows real time when the app is in the background; #26 and #28 move to a later version; A4: ask before a new attempt replaces an unfinished one | Duy |
 | 1.6 | 22/11/2026 | C1: options on a card are tappable; the back shows your pick and the correct answer (beta feedback: "I tapped C and it chose B") | Duy |
 | 1.5 | 22/11/2026 | D3: delete one attempt or clear the whole history, with confirmation | Duy |
 | 1.4 | 22/11/2026 | PRD moved into the repo as the source of truth and translated into English; stories linked to their GitHub issues | Duy |
