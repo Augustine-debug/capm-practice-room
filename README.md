@@ -41,6 +41,7 @@ docs/prd.md             product requirements (user stories, acceptance criteria)
 docs/question-schema.md question format, field by field
 docs/user-flow.md       how a candidate moves through the app (diagrams)
 docs/decisions.md       decision log: what was chosen and why
+docs/release-notes-v1.1.md  text for the v1.1 release
 ```
 
 ## Check the question bank before each release
