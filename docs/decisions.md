@@ -18,6 +18,7 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 | D12 | No offline mode; dark mode in v1.0 | 2026-11-22 |
 | D13 | No separate landing page; the home page is the practice page | 2026-11-22 |
 | D14 | New look in v1.1: teal header band and highlighter yellow, same layout | 2026-12-28 |
+| D15 | Multiple-choice questions only; no drag-and-drop, hot spot or comic strip | 2026-12-29 |
 
 ---
 
@@ -99,7 +100,7 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 - **Context:** both were listed for v1.1 in the PRD.
 - **Decision:** offline mode (PWA, #27) is dropped; dark mode (#25) moves into the launch release as a System / Light / Dark switch.
 - **Why:** candidates study online and the app is small and fast, so offline support adds work with little gain. Many candidates study at night, and the dark colours already existed; only the switch was missing.
-- **Release plan:** the current plan is in the [PRD](prd.md). When this was decided, v1.1 was to be exam-like question types (#26) and sharing results (#28); both later moved to a version after v1.1, which became the new look (D14).
+- **Release plan:** the current plan is in the [PRD](prd.md). When this was decided, v1.1 was to be exam-like question types (#26) and sharing results (#28); both later moved to a version after v1.1, which became the new look (D14), and #26 was then dropped (D15).
 
 ## D13 · No separate landing page; the home page is the practice page
 
@@ -115,3 +116,10 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 - **Options:** a kanban board in cobalt · a black-and-white test paper with a highlighter · a plum dashboard · the current layout with a new teal and highlighter skin.
 - **Decision:** the new skin on the current layout. Teal for the header band and main actions; solid yellow only for what needs attention (the chosen answer, the current question, the score, mistakes to review); pill buttons and round answer letters. Same fonts, no new library, image or animation.
 - **Why:** it looks fresher while nobody has to learn the app again, and it stays as light as before.
+
+## D15 · Multiple-choice questions only; no drag-and-drop, hot spot or comic strip
+
+- **Context:** the real exam also has these question types. They were planned for v1.1 (#26), then moved to a later version.
+- **Decision:** dropped. The app keeps single-answer and multiple-response questions.
+- **Why:** they are not needed for this app and would make it heavier.
+- **Trade-off:** candidates cannot practice these formats here. The Exam guide describes them and says which types the app has.

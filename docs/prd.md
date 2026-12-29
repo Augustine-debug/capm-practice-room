@@ -258,9 +258,9 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 **Not in the 24 November release** (updated 22 November):
 
 - **v1.1 (December 2026):** new look and seven fixes, see the [release notes](release-notes-v1.1.md).
-- **After v1.1:** drag-and-drop (matching), hot spot and comic strip questions like the real exam ([#26](https://github.com/Augustine-debug/capm-practice-room/issues/26)); sharing results on social media ([#28](https://github.com/Augustine-debug/capm-practice-room/issues/28)).
+- **v1.2:** sharing results on social media ([#28](https://github.com/Augustine-debug/capm-practice-room/issues/28)).
 - **v1.2, not a priority:** using progress on more than one device ([#29](https://github.com/Augustine-debug/capm-practice-room/issues/29)), by exporting and importing history or by signing in. Signing in may mean changing hosting.
-- **Not planned:** offline mode (PWA, [#27](https://github.com/Augustine-debug/capm-practice-room/issues/27)), dropped on 22 November as unnecessary; leaderboards, ads, fees.
+- **Not planned:** offline mode (PWA, [#27](https://github.com/Augustine-debug/capm-practice-room/issues/27)), dropped on 22 November as unnecessary; drag-and-drop (matching), hot spot and comic strip questions ([#26](https://github.com/Augustine-debug/capm-practice-room/issues/26)), dropped on 29 December because they would make the app heavier (decision D15); leaderboards, ads, fees.
 
 **Decisions on the open questions** (all answered, 21 November 2026):
 
@@ -273,6 +273,7 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 
 | Version | Date | Change | Approved by |
 |---|---|---|---|
+| 1.8 | 29/12/2026 | Drag-and-drop, hot spot and comic strip questions dropped (#26, decision D15); v1.2 = #28, and #29 (not a priority) | Duy |
 | 1.7 | 29/12/2026 | v1.1 is now the new look (decision D14) and seven fixes; A3: the clock follows real time when the app is in the background; #26 and #28 move to a later version; A4: ask before a new attempt replaces an unfinished one | Duy |
 | 1.6 | 22/11/2026 | C1: options on a card are tappable; the back shows your pick and the correct answer (beta feedback: "I tapped C and it chose B") | Duy |
 | 1.5 | 22/11/2026 | D3: delete one attempt or clear the whole history, with confirmation | Duy |
