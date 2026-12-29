@@ -155,15 +155,25 @@ function go(v){view=v;confirmOpen=false;stopTick();
   if(v==="exam")startTick();
   render();window.scrollTo(0,0);
   if(v==="result")$("#resTitle")?.focus()}
-function startTick(){tick=setInterval(()=>{if(!S||S.done)return;
-  if(S.phase==="break"){S.brk++;if(S.brk%5===0)save();
-    if(S.brk>=BREAK){startSection2();return}
-    const k=$("#brk");if(k)k.textContent=fmt(BREAK-S.brk);return}
-  S.elapsed++;
-  if(S.elapsed%5===0)save();
-  if(S.limit&&S.elapsed>=S.limit){submit();return}
+/* The clock follows real time, not the number of ticks: browsers slow down or stop timers in a background tab
+   or on a locked phone. Leaving the app keeps the clock running; Pause, or closing the app, stops it. */
+let lastTick=0; // the moment up to which time has been counted
+function startTick(){lastTick=Date.now();tick=setInterval(countTime,1000)}
+function countTime(){
+  if(!tick||!S||S.done)return;
+  const now=Date.now();if(now<lastTick)lastTick=now;   // the device clock was set back
+  let d=Math.floor((now-lastTick)/1000);if(!d)return;
+  lastTick+=d*1000;
+  const before=S.elapsed+(S.brk||0);
+  if(S.phase==="break"){S.brk+=d;
+    if(S.brk<BREAK){if(Math.floor(before/5)!==Math.floor((before+d)/5))save();
+      const k=$("#brk");if(k)k.textContent=fmt(BREAK-S.brk);return}
+    d=S.brk-BREAK;S.brk=BREAK;startSection2()}   // the break is over: any time after it belongs to section 2
+  S.elapsed+=d;
+  if(S.limit&&S.elapsed>=S.limit){S.elapsed=S.limit;submit();return}
+  if(Math.floor(before/5)!==Math.floor((before+d)/5))save();
   const t=$("#timer");if(t){const rem=S.limit?S.limit-S.elapsed:S.elapsed;t.querySelector("b").textContent=fmt(rem);
-    t.classList.toggle("low",!!S.limit&&rem<=300)}},1000)}
+    t.classList.toggle("low",!!S.limit&&rem<=300)}}
 function stopTick(){if(tick){clearInterval(tick);tick=null}}
 
 function submit(){
@@ -311,10 +321,10 @@ function homeHTML(){
     <h3 id="dlgT">Start the full mock exam?</h3>
     <ul class="rules">
       <li><b>150 questions</b>, drawn by the ECO 2023 domain weights.</li>
-      <li><b>180 minutes</b>, counting down while you work. When it reaches zero, the exam is submitted for you.</li>
+      <li><b>180 minutes</b>, counting down even if you leave the app. At zero, the exam is submitted for you.</li>
       <li>After question 75 you can take <b>a break of up to 10 minutes</b>. The exam clock stops during the break.</li>
       <li>Once you end section 1, you <b>cannot return to questions 1–75</b>.</li>
-      <li>Answers and explanations are shown only after you submit. You can pause and resume later.</li>
+      <li>Answers are shown only after you submit. <b>Pause</b> stops the clock; you can resume later.</li>
     </ul>
     ${unfinished()?`<p class="nomatch"><b>This replaces your attempt in progress</b> (${attemptLabel(unfinished())}). It will not be saved to your history.</p>`:""}
     <div class="row"><button class="btn" data-act="close">Not now</button><button class="btn primary" data-act="startFull">Start exam</button></div>
@@ -597,7 +607,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="f"){const id=q().id;S.flag[id]=!S.flag[id];save();render()}
 });
 document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.more")){detailOpen=e.target.open;store.set("detailOpen",detailOpen)}},true);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+document.addEventListener("visibilitychange",()=>{countTime();if(document.hidden)save()}); // catch up at once when the user comes back
 
 
 /* ---------- site navigation, footer and info pages ---------- */

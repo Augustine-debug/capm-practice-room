@@ -2,7 +2,7 @@
 
 # CAPM Practice Room v1.1
 
-A fresh look, and six fixes.
+A fresh look, and seven fixes.
 
 👉 Try it: https://capm-practice-room.vercel.app
 
@@ -13,6 +13,7 @@ A fresh look, and six fixes.
 - Better fit on tablets, small phones and phones held sideways
 
 ## Fixed
+- The exam clock now follows real time. It used to slow down or stop when you switched tabs or locked your phone. To stop it, press Pause
 - Starting a new attempt no longer deletes your unfinished one without asking
 - Your Custom practice filters stay as you set them when you change the theme or close a dialog
 - The number of questions goes back to your choice after Clear all, then Select all (it stayed at 1)
