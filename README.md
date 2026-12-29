@@ -78,6 +78,10 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, 
 
 CAPM®, PMP®, PMBOK® and PMI® are registered marks of the Project Management Institute, Inc. CAPM Practice Room is an independent, non-commercial project. It is not affiliated with, endorsed by or sponsored by PMI, and it contains no real exam questions. Exam facts follow the CAPM Exam Content Outline (2023) and the PMI Certification Handbook; check [pmi.org](https://www.pmi.org/capm) for the latest rules.
 
+## Use of AI
+
+AI tools helped build this app and draft its questions, explanations and translations. Not all of it has been checked by a person, so mistakes can remain. If something looks off, check it against PMI's official materials and [open an issue](https://github.com/Augustine-debug/capm-practice-room/issues).
+
 ## Support
 
 The app is free. If it helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/duyduy3396).

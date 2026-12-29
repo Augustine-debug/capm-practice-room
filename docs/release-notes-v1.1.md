@@ -26,4 +26,7 @@ Your history, mistakes and flashcard progress are kept.
 ## Coming next
 - Drag-and-drop, hot spot and comic strip questions like the real exam (#26); share your results (#28). Both were planned for v1.1 and move to a later version.
 
+## Use of AI
+AI tools helped build this app and draft its questions, explanations and translations. Not all of it has been checked by a person, so mistakes can remain. If something looks off, check it against PMI's official materials. The About page now says this too.
+
 Not affiliated with PMI. Contains no real exam questions.
