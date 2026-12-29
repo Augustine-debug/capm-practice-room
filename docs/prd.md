@@ -1,6 +1,6 @@
 # PRD: CAPM Practice Room (MVP)
 
-> **Status: Approved** · Version 1.7 · Approved by Duy Nguyễn on 21 November 2026, updated 29 December 2026.
+> **Status: Approved** · Version 1.8 · Approved by Duy Nguyễn on 21 November 2026, updated 29 December 2026.
 > This file is the source of truth for the product requirements. Any change in scope raises the version and gets a line in the [change log](#change-log). Acceptance criteria are tracked in the linked GitHub issues and ticked there when a feature is built and tested.
 
 ## Overview
