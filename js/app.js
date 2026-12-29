@@ -670,6 +670,7 @@ function aboutHTML(){
 
   <h2>Who made this</h2>
   <p>Built by <b>${esc(SITE.maker)}</b> while preparing for the CAPM, as a free resource for other candidates. ${ext(SITE.github,"GitHub")}${SITE.linkedin?` · ${ext(SITE.linkedin,"LinkedIn")}`:""}</p>
+  <p>AI tools helped build this app and draft its questions, explanations and translations. Not all of it has been checked by a person, so mistakes can remain. If something looks off, check it against PMI's official materials.</p>
   <p>Found a wrong answer or a bug? ${SITE.feedbackForm?ext(SITE.feedbackForm,"Tell us with the feedback form")+" (no email needed) or "+ext(SITE.repo+"/issues","open a GitHub issue"):ext(SITE.repo+"/issues","Report it on GitHub")}. If the app helped you, you can ${ext(SITE.kofi,"buy me a coffee on Ko-fi")}.</p>
   </article>`;
 }
