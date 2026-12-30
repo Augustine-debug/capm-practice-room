@@ -7,6 +7,8 @@ Design: [sync-design.md](sync-design.md). Part A is for preview links, part B fo
 | Used by | Preview links, `localhost` | capm-practice-room.vercel.app |
 | Supabase project | `capm-practice-room-dev` (`cfxsdwutfjdcyyajuwus`), database ready | `capm-practice-room` (`bxnnvibjhispwmlmijac`), database ready |
 
+> **The test project is shared.** It also holds real data of another app, in the schema `augustspend`. Do not delete, reset or pause the project, and leave that schema, its entry in **Exposed schemas** and the users who sign in with email alone.
+
 ## A. Test project
 
 **1. Google Cloud** ([console.cloud.google.com](https://console.cloud.google.com/))
@@ -21,7 +23,7 @@ Design: [sync-design.md](sync-design.md). Part A is for preview links, part B fo
 **2. Supabase** ([project dashboard](https://supabase.com/dashboard/project/cfxsdwutfjdcyyajuwus))
 
 1. **Authentication > Sign In / Providers > Google**: turn it on, paste the client ID and secret, save. The secret goes only here: never into the repo or a chat.
-2. In the same place, turn the **Email** provider off. The app does not use it.
+2. In the same place, leave the **Email** provider on. This app does not use it, but the other app in this project does.
 3. **Authentication > URL Configuration**. Site URL: `http://localhost:8000`. Redirect URLs, add both:
    - `http://localhost:8000/**`
    - `https://capm-practice-room-*-di-bug.vercel.app/**`
@@ -41,4 +43,4 @@ Design: [sync-design.md](sync-design.md). Part A is for preview links, part B fo
 6. **Google Cloud > Audience**: **Publish app**. Until then only test users can sign in.
 7. Sign in on the live site with an account that is not a test user.
 
-If the database is ever rebuilt: run the files in `supabase/migrations` in order, then `supabase/tests/access.sql`.
+If the live database is ever rebuilt (the test project must not be, see above): run the files in `supabase/migrations` in order, then `supabase/tests/access.sql`.
