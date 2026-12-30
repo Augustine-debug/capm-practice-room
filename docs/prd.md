@@ -243,6 +243,7 @@ New in v1.2 · [#29](https://github.com/Augustine-debug/capm-practice-room/issue
 *As a learner who studies on a phone and a computer, I want my progress on both, so that I can continue where I left off.*
 
 - Sign-in with Google is optional and never asked for before or during practice; every feature works without it.
+- An Account tab in the navigation opens the sign-in and sync page; the app still opens on Home.
 - After signing in on a second device, the history (last 30 attempts), mistakes list and flashcard marks from the first one appear there. Progress already in the browser is added, not replaced.
 - A deleted attempt disappears from the other devices. If a question or card changed on two devices, the later change wins.
 - Without a connection, practice goes on and changes are sent later.

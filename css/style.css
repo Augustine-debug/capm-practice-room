@@ -411,6 +411,10 @@ h3.qnum{margin:0;text-transform:uppercase}
 @media (max-width:374px){.topnav .brand{font-size:17px}}
 /* narrow: name and theme switch on the first line, links on the second */
 @media (max-width:767px){.topnav .themesw{margin-left:auto}.topnav .links{order:3;width:calc(100% + 11px);margin-left:-11px;gap:0}.topnav .links a{padding:6px 11px;font-size:15px}}
+/* five tabs stay on one line */
+@media (min-width:768px) and (max-width:900px){.topnav .links{gap:0}.topnav .links a{padding:8px 9px;font-size:15px}}
+@media (max-width:411px){.topnav .links{width:calc(100% + 12px);margin-inline:-6px;justify-content:space-between}.topnav .links a{padding:6px}}
+@media (max-width:359px){.topnav .links{width:calc(100% + 8px);margin-inline:-4px}.topnav .links a{padding:6px 4px;font-size:14px}}
 /* the related-question page has no title band, so the navigation needs its own space below */
 .topnav:has(+.cardq){padding-bottom:16px}
 /* feedback links (E4) */
