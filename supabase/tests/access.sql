@@ -23,6 +23,11 @@ begin
     on conflict (user_id, t) do update set data = excluded.data, deleted = excluded.deleted;
   select deleted into ok from public.attempts where t = 35;
   assert ok, 'a deleted attempt stays deleted';
+  insert into public.attempts (t, data, deleted) select g, null, true from generate_series(1001, 1950) g;
+  select count(*) filter (where deleted) into n from public.attempts;
+  assert n = 900, 'the newest 900 deletion marks are kept';
+  select count(*) filter (where not deleted) into n from public.attempts;
+  assert n = 29, 'deletion marks do not push attempts out';
 
   insert into public.question_state (kind, question_id, value, changed_at) values ('mistake', 1, 'right', '2026-01-02');
   insert into public.question_state (kind, question_id, value, changed_at) values ('mistake', 1, 'wrong', '2026-01-01')
@@ -73,7 +78,8 @@ begin
   reset role;
   select count(*) into n from auth.users where id::text like '00000000-0000-4000-8000-%';
   assert n = 1, 'only A is deleted';
-  select (select count(*) from public.attempts) + (select count(*) from public.question_state) into n;
+  select (select count(*) from public.attempts where user_id = '00000000-0000-4000-8000-00000000000a')
+       + (select count(*) from public.question_state where user_id = '00000000-0000-4000-8000-00000000000a') into n;
   assert n = 0, 'A''s rows go with the account';
 end $$;
 rollback;

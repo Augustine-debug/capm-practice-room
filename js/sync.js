@@ -81,7 +81,7 @@ const Sync=(()=>{
   const cfg=host==="capm-practice-room.vercel.app"?LIVE:host==="localhost"||host==="127.0.0.1"||/^capm-practice-room-.*\.vercel\.app$/.test(host)?DEV:null;
   const LIB="js/vendor/supabase-2.121.0.js",KEYS=["history","wrong","cards"],EMPTY={history:[],wrong:[],cards:{}};
   let app=null;      // {get,set,del, valid(attempt), changed(), status()} from app.js
-  let client=null,loading=null,running=null,again=false,timer=null,lastSync=0;
+  let client=null,loading=null,running=null,again=false,timer=null,lastSync=0,code="";   // code: brought back from Google, used once
   /* off: signed out · busy · ok · offline: could not reach the account · expired: sign in again · conflict: another account's progress is here */
   let state="off",note="",other=null;
 
@@ -92,7 +92,7 @@ const Sync=(()=>{
   function load(){
     return loading=loading||new Promise((ok,no)=>{
       const s=document.createElement("script");s.src=LIB;
-      s.onload=()=>{client=window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:"pkce",storageKey:"cpr.auth"}});ok(client)};
+      s.onload=()=>{client=window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:"pkce",storageKey:"cpr.auth",detectSessionInUrl:false}});ok(client)};
       s.onerror=()=>{loading=null;s.remove();no(new Error("library not loaded"))};
       document.head.append(s)});
   }
@@ -100,11 +100,17 @@ const Sync=(()=>{
 
   /* One round: read the account, merge into this browser, send what the account does not have. */
   async function round(){
-    const c=await load(),{data,error}=await c.auth.getSession();
+    const c=await load();
+    if(code){const x=code;code="";const r=await c.auth.exchangeCodeForSession(x);if(r.error)console.warn("Sign-in:",r.error.message)}   // failed: no session below
+    const {data,error}=await c.auth.getSession();
     if(error&&error.name==="AuthRetryableFetchError")throw error;
     const user=data.session&&data.session.user;let m=meta();
     if(!user){setState(m?"expired":"off");return}
-    if(m&&m.user!==user.id){other=user;setState("conflict");return}
+    if(m&&m.user!==user.id){
+      if(!m.email||m.email.toLowerCase()!==(user.email||"").toLowerCase()){other=user;setState("conflict");return}
+      // Same person, account deleted and made again: this browser's progress goes to the new account
+      const n=SyncCore.seed(SyncCore.newMeta(user.id,user.email),local());n.del=m.del;Object.assign(n.q,m.q);app.set("sync",n);
+    }
     if(!m){
       const l=local();
       if(l.history.length||l.wrong.length||Object.keys(l.cards).length)app.set("backup",{at:Date.now(),...l});
@@ -158,13 +164,16 @@ const Sync=(()=>{
     start(hooks){
       if(!cfg)return false;app=hooks;
       const p=new URLSearchParams(location.search),back=p.has("code")||p.has("error");
+      // Take the code out of the address before anything else can read it (the visit counter sends the address's query)
+      if(p.has("code")){code=p.get("code");history.replaceState(null,"",location.pathname+location.hash)}
       if(p.has("error")){history.replaceState(null,"",location.pathname+"#/account");setState("off","Sign-in was not completed. You can try again.")}
       if(p.has("code")||meta()||app.get("auth",null))now().then(()=>{
-        if(new URLSearchParams(location.search).has("code"))history.replaceState(null,"",location.pathname+location.hash);
         if(p.has("code")&&state==="off")setState("off","Sign-in was not completed. You can try again.")});
       document.addEventListener("visibilitychange",()=>{const m=meta();if(!m)return;
         if(document.hidden?SyncCore.waiting(m)>0:Date.now()-lastSync>30000)now()});
       window.addEventListener("online",()=>{if(meta())now()});
+      // Back from Google's page: the browser may restore this page as it was left, still "busy"
+      window.addEventListener("pageshow",e=>{if(e.persisted&&state==="busy"&&!running)setState(meta()?"expired":"off")});
       return back;   // true: just returned from Google
     },
     now,
@@ -176,7 +185,8 @@ const Sync=(()=>{
     /* Returns false when something could not be sent; call again with force to sign out anyway */
     async signOut(force){
       if(!force){await now();const m=meta();if(state!=="ok"||m&&SyncCore.waiting(m))return false}
-      clearTimeout(timer);await endSession();forget();setState("off","You are signed out. Your progress is safe in your account.");app.changed();return true;
+      clearTimeout(timer);await endSession();forget();
+      setState("off",force?"You are signed out. Progress that had not been sent to your account was removed.":"You are signed out. Your progress is safe in your account.");app.changed();return true;
     },
     /* Another account's progress is in this browser */
     async useOther(){forget();app.changed();state="busy";await now()},

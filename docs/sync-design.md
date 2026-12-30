@@ -44,7 +44,7 @@ The publishable key will be visible in the page source. That is normal: it grant
 | Situation | Result |
 |---|---|
 | Attempts made on two devices | Both kept, newest 30 |
-| Attempt deleted on one device | Deleted on the others at their next sync |
+| Attempt deleted on one device | Deleted on the others at their next sync. The account remembers the newest 900 deletions; a device away for longer than that could bring an older one back |
 | "Clear history" | Deletes every attempt shown on that device; one still waiting to be sent from another device can appear later |
 | Same question wrong on one device, right later on another | The later one wins, so it leaves the mistakes list |
 | Flashcard marked on two devices | The later mark wins; "reset" counts as a mark |
@@ -55,10 +55,10 @@ The publishable key will be visible in the page source. That is normal: it grant
 ## Signing in and out
 
 - **Google only.** Supabase's built-in email sender delivers only to members of the project team, so email links would need a separate mail service and a domain.
-- **PKCE sign-in, not the implicit kind.** The implicit kind returns the sign-in token after `#` in the address, which is where the app keeps its pages (`#/cards`). PKCE returns `?code=…` instead.
+- **PKCE sign-in, not the implicit kind.** The implicit kind returns the sign-in token after `#` in the address, which is where the app keeps its pages (`#/cards`). PKCE returns `?code=…` instead. The app takes the code out of the address at once, so the visit counter never sees it.
 - **The Supabase library loads only when needed:** on tapping Sign in, on return from Google, or when already signed in. It is about 57 KB compressed; everyone else downloads nothing extra. It is stored in the repo at a fixed version, not loaded from a CDN.
 - **Signing out** sends what is waiting, then removes the synced progress from that browser, so the next person on a shared computer does not see it. If something could not be sent, the app says so and asks first.
-- **An expired sign-in is not a sign-out:** progress stays in the browser. If a different account then signs in, the app does not mix the two; it asks first.
+- **An expired sign-in is not a sign-out:** progress stays in the browser. If a different account then signs in, the app does not mix the two; it asks first. The same email with a new account (deleted and made again) counts as the same person: the progress here goes to the new account.
 - **Delete my account** is on the Account page (`#/account`), with confirmation. The app asks whether to keep the copy in this browser.
 - Starting or resuming an exam never asks for sign-in.
 

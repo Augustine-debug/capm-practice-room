@@ -15,6 +15,7 @@ async function mock(ctx){await ctx.route(/fonts\.|goatcounter|gc\.zgo/,r=>r.abor
   log.push(q.method()+" "+u.pathname);
   if(u.pathname.endsWith("/token")){const b=q.postDataJSON();if(u.searchParams.get("grant_type")==="pkce")return b.auth_code==="bad"?J({code:"bad",message:"bad"},400):J(sess(b.auth_code));return expired?J({code:"refresh_token_not_found",message:"x"},400):J(sess(b.refresh_token[1]))}
   if(u.pathname.endsWith("/logout"))return J(null,204);
+  if(u.pathname.endsWith("/authorize"))return r.fulfill({status:204});   // Google's page: the browser stays where it is
   const t=q.headers().authorization.split(" ")[1].split(".")[1],me=JSON.parse(Buffer.from(t,"base64url")).sub;
   const A=db.att[me]??={},S=db.st[me]??={};
   if(u.pathname.endsWith("delete_my_account")){delete db.att[me];delete db.st[me];return J(null,204)}
@@ -75,6 +76,22 @@ const U="http://localhost:8123/";
  await B.goto(U+"#/account");await B.click('[data-do="out"]');await B.waitForSelector('[data-do="in"]');const keys=await B.evaluate(()=>Object.keys(localStorage));for(const k of ["history","wrong","cards","sync","backup","auth"])assert(!keys.includes("cpr."+k),k);
  await login(B,"a");assert.equal((await ls(B,"history")).length,4);await B.click('[data-do="del"]'); await B.click('[data-do="delKeep"]');await B.waitForSelector('[data-do="in"]');assert(!db.att[uid.a]);assert.equal((await ls(B,"history")).length,4);assert.equal(await ls(B,"sync"),null);
  console.log("ok sign out, delete");
+ // the account is deleted and made again: another device's progress goes to the new account, no conflict
+ const D=await dev();await practice(D,false);await login(D,"b");const dHist=(await ls(D,"history")).length,oldB=uid.b;delete db.att[oldB];delete db.st[oldB];uid.b="00000000-0000-4000-8000-0000000000bb";
+ await login(D,"b");assert.equal(await D.evaluate(()=>Sync.state),"ok");assert.equal((await ls(D,"history")).length,dHist);assert.equal(Object.keys(db.att[uid.b]).length,dHist);assert.equal((await ls(D,"sync")).user,uid.b);
+ console.log("ok account made again");
+ // signing out anyway does not claim that unsent progress is safe
+ down=true;await practice(D,false);await D.goto(U+"#/account");await D.click('[data-do="out"]');await D.click('[data-do="outForce"]',{timeout:60000});await D.waitForSelector('[data-do="in"]');
+ const said=await D.textContent("#acct");assert(said.includes("had not been sent")&&!said.includes("safe in your account"));down=false;
+ console.log("ok sign out anyway");
+ // Back from Google with the page restored as it was left: the button is there again
+ await Promise.all([D.waitForRequest(/authorize/),D.click('[data-do="in"]')]);assert.equal(await D.locator('[data-do="in"]').count(),0);
+ await D.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));await D.waitForSelector('[data-do="in"]');
+ console.log("ok back from Google");
+ // the visit counter never sees the sign-in code
+ const G=await dev();await G.addInitScript(()=>{window.seen=[];window.goatcounter={count:o=>window.seen.push([o.path,location.search])}});await login(G,"b");
+ const seen=await G.evaluate(()=>window.seen);assert(seen.length&&seen.every(x=>!x[1]),JSON.stringify(seen));
+ console.log("ok code not counted");
  // cancelled / failed Google sign-in
  await B.goto(U+"?error=access_denied&error_description=x#error=access_denied");await B.waitForSelector("#acct");assert((await B.textContent("#acct")).includes("not completed"));
  await B.evaluate(()=>localStorage.setItem("cpr.auth-code-verifier",'"v"'));await B.goto(U+"?code=bad");await B.waitForFunction(()=>document.querySelector("#acct")?.textContent.includes("not completed"));assert(!B.url().includes("code="));
