@@ -483,3 +483,4 @@ a.report:hover{color:var(--accent)}
 .acct p{margin:0 0 12px}
 .acct .row{display:flex;gap:10px;flex-wrap:wrap}
 .syncline{font-size:14px;margin:10px 0 0}
+.syncline a,.acct a{color:var(--accent)}
