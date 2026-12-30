@@ -653,7 +653,7 @@ function aboutHTML(){
   <h2>Where the questions come from</h2>
   <p>The bank has <b>${n}</b> questions: ${ex} exam-style questions and ${df} definition questions for reviewing key terms. Every question is tagged with its domain and task from the <b>CAPM Exam Content Outline (ECO) 2023</b>, which this app follows. Question bank last updated: <b>${SITE.bankUpdated}</b>.</p>
   <div class="tablewrap"><table class="hist">
-    <thead><tr><th>Source</th><th>Licence</th><th>Questions</th></tr></thead>
+    <thead><tr><th>Source</th><th>License</th><th>Questions</th></tr></thead>
     <tbody>
       <tr><td>Written for CAPM Practice Room</td><td>CC BY-NC-SA 4.0</td><td class="mono">${own}</td></tr>
       <tr><td>Adapted from Abdullah Oguz, ${ext("https://pressbooks.ulib.csuohio.edu/projectmanagement2ndedition/","<i>Project Management, 2nd Edition</i>")}, Cleveland State University</td><td>${ext("https://creativecommons.org/licenses/by-nc/4.0/","CC BY-NC 4.0")}</td><td class="mono">${og}</td></tr>
@@ -661,17 +661,17 @@ function aboutHTML(){
     </tbody></table></div>
   <p class="muted">Adapted questions were reworded as CAPM-style questions, given new explanations and translated into Vietnamese. Each one names its source under its explanation. The bank contains no real or leaked PMI exam questions and nothing copied from commercial prep providers.</p>
 
-  <h2>Licences</h2>
+  <h2>Licenses</h2>
   <ul>
-    <li><b>Code</b>: MIT licence (${ext(SITE.repo+"/blob/main/LICENSE","LICENSE")}).</li>
-    <li><b>Questions and explanations</b>: ${ext("https://creativecommons.org/licenses/by-nc-sa/4.0/","CC BY-NC-SA 4.0")}. You may share and adapt them for non-commercial use with credit, under the same licence (${ext(SITE.repo+"/blob/main/CONTENT-LICENSE.md","details")}).</li>
+    <li><b>Code</b>: MIT license (${ext(SITE.repo+"/blob/main/LICENSE","LICENSE")}).</li>
+    <li><b>Questions and explanations</b>: ${ext("https://creativecommons.org/licenses/by-nc-sa/4.0/","CC BY-NC-SA 4.0")}. You may share and adapt them for non-commercial use with credit, under the same license (${ext(SITE.repo+"/blob/main/CONTENT-LICENSE.md","details")}).</li>
   </ul>
 
   <h2>Disclaimer</h2>
   <p>CAPM®, PMP®, PMBOK® and PMI® are registered marks of the Project Management Institute, Inc. CAPM Practice Room is an independent, non-commercial project and is not affiliated with, endorsed by or sponsored by PMI. Exam facts follow the CAPM ECO 2023 and the PMI Certification Handbook; check ${ext(SITE.pmi,"PMI's CAPM page")} for the latest rules.</p>
 
   <h2>Your data</h2>
-  ${Sync.enabled?`<p>Without an account, your attempts, mistakes and settings are saved only in this browser, on this device, and clearing your browser data deletes them. If you choose to <a href="#/account">sign in</a>, your history, mistakes and flashcard progress are also saved online, so you can use them on other devices. See the <a href="privacy.html">privacy page</a>.</p>`
+  ${Sync.enabled?`<p>Without an account, your attempts, mistakes and settings are saved only in this browser, on this device, and clearing your browser data deletes them. If you choose to <a href="#/account">sign in with Google</a>, your history, mistakes and flashcard progress are also saved online, so you can use them on other devices. See the <a href="privacy.html">privacy page</a>.</p>`
     :`<p>There is no account. Your attempts, mistakes and settings are saved only in this browser, on this device. Clearing your browser data deletes them.</p>`}
   <p>To see how many people use the app, page visits are counted with ${ext("https://www.goatcounter.com","GoatCounter")}. It uses no cookies and does not collect personal data; it counts which pages are opened and which modes are started and finished, never your answers or scores.</p>
 
@@ -692,7 +692,7 @@ function guideHTML(){
   <ul>
     <li><b>150 questions</b>: 135 scored and 15 unscored pretest questions, mixed in at random. You cannot tell which ones are pretest.</li>
     <li><b>3 hours</b>. An optional tutorial before and a survey after do not count toward the 3 hours.</li>
-    <li><b>A 10-minute break</b> appears after question 75, once you have reviewed your answers. After the break starts you <b>cannot return</b> to questions 1–75.</li>
+    <li><b>An optional 10-minute break</b> is offered after question 75, once you have reviewed your answers. After the break starts you <b>cannot return</b> to questions 1–75.</li>
   </ul>
 
   <h2>Question types</h2>
@@ -708,7 +708,7 @@ function guideHTML(){
   <h2>Who can take it</h2>
   <ul>
     <li><b>Eligibility</b>: a secondary diploma (high school, GED or global equivalent) plus <b>23 hours</b> of project management education, completed before the exam.</li>
-    <li><b>Where</b>: at a test centre or online with a remote proctor.</li>
+    <li><b>Where</b>: at a test center or online with a remote proctor.</li>
     <li><b>Attempts</b>: up to 3 within your 1-year eligibility period. After 3 unsuccessful attempts you wait 1 year before reapplying.</li>
     <li><b>Keeping it</b>: renew every 3 years by earning 15 professional development units (PDUs).</li>
   </ul>
@@ -724,7 +724,7 @@ function guideHTML(){
   <p>PMI does not publish a passing score. The exam is criteria-based: your answers are compared with the standard expected of a qualified associate, using psychometric analysis. Your score report shows pass or fail and how you did in each domain. <b>This app uses 70% as a reference mark</b> so you can track progress, not as PMI's cut-off.</p>
 
   <h2>PMBOK 7 or PMBOK 8?</h2>
-  <p>The CAPM still follows the <b>ECO 2023</b>, and its reference list uses PMBOK Guide 7th Edition terms. Do not confuse it with the PMP: the PMP exam changed on 9 July 2026 and PMBOK Guide 8th Edition is out. If you read newer material, the main PMBOK 8 changes are: process groups become "focus areas", 12 principles become 6, and there are 7 new performance domains (governance, scope, schedule, finance, stakeholders, resources, risk). Questions in this app flag PMBOK 8 differences where they matter.</p>
+  <p>The CAPM still follows the <b>ECO 2023</b>, and its reference list still uses the PMBOK Guide 7th Edition. Do not confuse it with the PMP: the PMP exam changed on 9 July 2026 and PMBOK Guide 8th Edition is out. If you read newer material, the main PMBOK 8 changes are: process groups become "focus areas", 12 principles become 6, and 8 performance domains become 7 (governance, scope, schedule, finance, stakeholders, resources, risk). Explanations in this app point out PMBOK 8 differences where they matter.</p>
 
   <h2>What to read</h2>
   <p>References listed in the ECO: <i>PMBOK Guide</i> 7th Edition, <i>Process Groups: A Practice Guide</i>, <i>The PMI Guide to Business Analysis</i>, <i>Business Analysis for Practitioners</i> and the <i>Agile Practice Guide</i>. Quick reads: ${ext("https://scrumguides.org/scrum-guide.html","the Scrum Guide")}, ${ext("https://agilemanifesto.org/","the Agile Manifesto")} and ${ext("https://www.pmi.org/about/ethics/code","PMI's Code of Ethics")}.</p>
@@ -788,7 +788,7 @@ function accountHTML(){return `<article class="page">
   <ul>
     <li>Your <b>history, mistakes list and flashcard progress</b> are saved online and appear on each device where you sign in. Progress already in this browser is added to your account.</li>
     <li>An <b>unfinished attempt stays on the device</b> where you started it, and so do your theme and language.</li>
-    <li><b>Signing out</b> removes your progress from this browser, so it is safe on a shared computer. An unfinished attempt is not removed. Your account keeps the rest.</li>
+    <li><b>Signing out</b> removes your progress from this browser, so it is safe on a shared computer. An unfinished attempt is not removed. Everything already synced stays in your account.</li>
   </ul>
   <p>What is stored, where, and how to delete it: <a href="privacy.html">privacy page</a>.</p>
   </article>`}

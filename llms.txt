@@ -1,6 +1,6 @@
 # CAPM Practice Room
 
-> A free web app for practising the PMI Certified Associate in Project Management (CAPM) exam. No sign-up needed, no ads. Not affiliated with PMI.
+> A free web app for practicing for the PMI Certified Associate in Project Management (CAPM) exam. No sign-up needed, no ads. Not affiliated with PMI.
 
 - App: https://capm-practice-room.vercel.app/
 - Source code and docs: https://github.com/Augustine-debug/capm-practice-room

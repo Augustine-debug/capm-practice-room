@@ -63,7 +63,7 @@ node scripts/validate.js
 
 The first command refreshes `data/questions.csv`, the readable copy of the bank ([browse it on GitHub](data/questions.csv), or open it in Excel or Google Sheets). The second checks the bank and fails if the CSV is out of date. Both need only [Node.js](https://nodejs.org), no packages; the check ends with `OK: no errors` or a list of what to fix. The same check runs automatically on every pull request that touches the bank (GitHub Actions).
 
-The questions are free to use, share and adapt for non-commercial purposes, with credit, under CC BY-NC-SA 4.0 (see Licences below).
+The questions are free to use, share and adapt for non-commercial purposes, with credit, under CC BY-NC-SA 4.0 (see Licenses below).
 
 ## Hosting
 
@@ -77,7 +77,7 @@ Found a wrong answer, a typo or a bug? Please [open an issue](https://github.com
 
 Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data). The public account is `duyduy`; the script tag is in `index.html`, and `countPage()` / `countEvent()` in `js/app.js` send page views (`/`, `/guide`, `/about`, `/cards`, `/account`) and events (`start-full`, `start-custom`, `start-retry`, `finish-…`). Visits from `localhost` are not counted.
 
-## Licences
+## Licenses
 
 - **Code**: MIT, see [LICENSE](LICENSE).
 - **Questions and explanations** (`data/questions.json`): CC BY-NC-SA 4.0, see [CONTENT-LICENSE.md](CONTENT-LICENSE.md). Most questions were written for this project; 46 are adapted from two Creative Commons textbooks, credited there and on each question.
