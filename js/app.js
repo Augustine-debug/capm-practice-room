@@ -267,7 +267,7 @@ function homeHTML(){
   return `
   <header class="mast">
     <div><div class="label">CAPM · Exam Content Outline 2023</div><h1>Practice for the <span>CAPM</span> exam</h1>
-      <p class="trust"><span>Free</span><span>No sign-up needed</span><span>${BANK.length} questions with full explanations</span><span>Follows the CAPM ECO 2023</span></p></div>
+      <p class="trust"><span>Free</span><span>Optional sign-up</span><span>${BANK.length} questions with explanations</span><span>Follows the CAPM ECO 2023</span></p></div>
     <div class="spec homespec"><div><b>150</b><small>questions</small></div><div><b>180′</b><small>minutes</small></div><div><b>72″</b><small>per question</small></div><div><b>135</b><small>scored</small></div><div><b>10′</b><small>break after Q75</small></div></div>
   </header>
   ${saved&&!saved.done?`<div class="resume"><div><b>You have an attempt in progress.</b> <span class="muted">${modeName[saved.mode]} · ${Object.keys(saved.ans).length}/${saved.ids.length} answered · ${fmt(saved.elapsed)}</span></div>
@@ -382,7 +382,7 @@ function syncCustom(){
   const fi=$("#filtInfo");if(fi)fi.textContent=off?`· ${p.length} questions match`:"· all exam questions, every domain and level";
   const nm=$("#noMatch");if(nm)nm.hidden=!!p.length;
   const tAll=Object.keys(TASKS).length,tOn=document.querySelectorAll(".taskgrid input:checked").length;
-  const ti=$("#taskInfo");if(ti)ti.textContent=`· ${tOn===tAll?"all":tOn}/${tAll} tasks`;
+  const ti=$("#taskInfo");if(ti)ti.textContent=`· ${tOn===tAll?"all "+tAll:tOn+"/"+tAll} tasks`;
   $("#startCustom").disabled=!p.length;
 }
 

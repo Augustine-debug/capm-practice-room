@@ -50,7 +50,7 @@ a.btn.primary,a.btn.primary:visited{color:var(--accent-ink)}
 .topnav :focus-visible,.mast :focus-visible,.bar :focus-visible{outline-color:var(--hl)}
 
 /* masthead */
-.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:28px 38px}
+.mast{clip-path:inset(0 -100vmax 1px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:28px 38px}
 .mast h1{font-size:clamp(33px,4.6vw,47px);line-height:1.08;letter-spacing:-.035em}
 .mast h1 span{color:var(--hl-ink);background:var(--stroke) center/100% 100% no-repeat;padding:.02em .16em .05em;margin:0 -.04em}
 .mast .label{color:var(--on-band)}
@@ -436,7 +436,7 @@ a.report:hover{color:var(--accent)}
 .revtools{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
 .btn.outline{color:var(--accent)}
 .fcbar .tab.on::before{content:"✓ "}
-.startrow{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.startrow{padding-bottom:16px}
 @media (max-width:640px){.homespec{display:none}}
 .filters{border-top:1px solid var(--line);padding-top:10px}
 .filters>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
