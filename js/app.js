@@ -411,7 +411,7 @@ function examHTML(){
   const cells=S.ids.map((id,i)=>{let c="cell";const lk=!canGo(i);
     if(S.ans[id]!==undefined)c+=S.instant?(isRight(id)?" right":" wrong"):" ans";
     if(S.flag[id])c+=" flag";if(i===S.idx)c+=" cur";if(lk)c+=" locked";
-    return `<button class="${c}" data-jump="${i}" aria-label="Question ${i+1}"${lk?" disabled":""}>${i+1}</button>`}).join("");
+    return `<button class="${c}" data-jump="${i}" aria-label="Question ${i+1}${S.flag[id]?", flagged":""}"${i===S.idx?' aria-current="true"':""}${lk?" disabled":""}>${i+1}</button>`}).join("");
   const [r0,r1]=secRange();
   const secIds=S.ids.slice(r0,r1+1),secUn=secIds.filter(id=>S.ans[id]===undefined).length;
   const unanswered=n-answered,flagged=Object.values(S.flag).filter(Boolean).length;
@@ -452,7 +452,7 @@ function examHTML(){
         <div class="label">Navigator</div>
         <button class="btn ghost railtoggle" data-act="rail" style="min-height:32px;padding:4px 10px">${railCollapsed?"Show":"Hide"}</button>
       </div>
-      <div class="legend"><span><i class="a"></i>Answered</span><span><i></i>Unanswered</span><span><i class="f"></i>Flagged</span></div>
+      <div class="legend"><span><i class="c"></i>Current</span>${S.instant?'<span><i class="r"></i>Correct</span><span><i class="w"></i>Incorrect</span>':'<span><i class="a"></i>Answered</span>'}<span><i></i>Unanswered</span><span><i class="f"></i>Flagged</span></div>
       <div class="grid">${cells}</div>
       <div class="muted" style="font-size:13px">${unanswered} unanswered · ${flagged} flagged${S.phase?` · ${S.phase==="s1"?"section 1: questions 1–75":"section 2: questions 76–150 (section 1 locked)"}`:""}</div>
     </aside>
@@ -510,6 +510,7 @@ function resultHTML(){
       <ul class="sub"><li><b>${c}</b> correct</li><li><b>${n-c-skipped}</b> incorrect</li><li><b>${skipped}</b> unanswered</li></ul><p class="verdict">${verdict}</p>
       <div class="actions scoreacts">${actionBtns(true)}</div></div>
     <div class="panel"><h2>By domain</h2>${byD}<h2 style="margin-top:6px">By difficulty</h2>${byL}
+      <div class="legend scale"><span><i class="hi"></i>75% and above</span><span><i class="mid"></i>65–74%</span><span><i class="lo"></i>Below 65%</span></div>
       <div class="muted" style="font-size:12px">The vertical line on each bar marks 70%, a reference point only: PMI does not publish its passing score. Your real PMI score report also shows results by domain.</div></div>
   </section>
   ${weak.length?`<section class="panel weakpanel"><h2>Study these tasks first</h2>
@@ -754,9 +755,10 @@ function syncLine(){
   if(!Sync.email)return "Want your progress on your other devices too?";
   return {busy:"Syncing…",ok:"Synced with your account.",offline:"Not synced: your account cannot be reached. Your progress is safe in this browser and will be sent later.",
     expired:"Not syncing: please sign in again.",conflict:"Not syncing: this browser holds another account's progress."}[Sync.state]||""}
+const GOOGLE_G='<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';   // Google's own logo colors, as its sign-in rules ask
 function accountBox(){
   const b=(what,label,cls="")=>`<button type="button" class="btn ${cls}" data-act="acct" data-do="${what}">${label}</button>`,me=esc(Sync.email);
-  const google=b("in","Sign in with Google","primary");
+  const google=b("in",GOOGLE_G+"Sign in with Google","google");
   if(acctBusy)return `<p>Working…</p>`;
   if(acctAsk==="unsent")return `<p><b>Some of your progress has not reached your account yet.</b> Signing out now removes it from this browser, and it will be lost. Check your connection and try again, or sign out anyway.</p><div class="row">${b("out","Try again","primary")}${b("close","Stay signed in")}${b("outForce","Sign out anyway","danger")}</div>`;
   if(acctAsk==="delete")return `<p><b>Delete the account ${me}?</b> Everything saved online is deleted at once and cannot be brought back. What should happen to the progress in this browser?</p><div class="row">${b("close","Cancel")}${b("delKeep","Delete account, keep progress here","danger")}${b("delAll","Delete account and progress","danger")}</div>`;
@@ -819,7 +821,7 @@ function fcAct(a,arg){
   else if(a==="back"){view="cards";render();window.scrollTo(0,0);return}
   else if(a==="reset"){cardMarks={};store.set("cards",cardMarks);fcBuild()}
   if(FC.idx!==was)FC.pick=null;
-  render();
+  const x=$(".fcbar .tabs")?.scrollLeft||0;render();const tabs=$(".fcbar .tabs");if(tabs)tabs.scrollLeft=x;   // on phones the domains are one swipeable row
 }
 function cardsHTML(){
   const all=BANK.filter(b=>b.mode==="definition"),known=all.filter(b=>cardMarks[b.id]==="know").length,again=all.filter(b=>cardMarks[b.id]==="again").length;

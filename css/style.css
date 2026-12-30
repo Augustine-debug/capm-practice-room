@@ -214,12 +214,15 @@ h3.qnum{margin:0;text-transform:uppercase}
 .cell.ans{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cell.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .cell.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-.cell.cur{background:var(--hl);border-color:var(--hl-ink);color:var(--hl-ink);outline:2px solid var(--hl);outline-offset:0}
+.cell.cur{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
 .cell.flag::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--hl);border:2px solid var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:11px;height:11px;border-radius:50%;border:1px solid var(--line-strong);background:var(--sunk);display:inline-block}
 .legend i.a{background:var(--accent);border-color:var(--accent)} .legend i.f{background:var(--hl);border-color:var(--ink)}
+.legend i.c{background:none;border:3px solid var(--ink)} .legend i.r{background:var(--ok-soft);border-color:var(--ok)} .legend i.w{background:var(--bad-soft);border-color:var(--bad)}
+/* key to the bar colors on the results page, same colors as .track */
+.legend.scale{margin:10px 0 8px} .legend i.hi{background:var(--accent);border-color:var(--accent)} .legend i.mid{background:var(--hl);border-color:var(--ink)} .legend i.lo{background:var(--bad);border-color:var(--bad)}
 .railtoggle{display:none}
 /* tablets and narrow windows: without the mode name the bar stays on one line, so it never covers the navigator */
 @media (min-width:481px) and (max-width:1000px){.bar .title{display:none}}
@@ -488,3 +491,7 @@ a.report:hover{color:var(--accent)}
 .acct .row{display:flex;gap:10px;flex-wrap:wrap}
 .syncline{font-size:14px;margin:10px 0 0}
 .syncline a,.acct a{color:var(--accent)}
+.btn.google,.btn.google:hover:not([disabled]){background:#fff;border-color:#747775;color:#1f1f1f}
+.btn.google:hover:not([disabled]){background:#f2f2f2}
+/* flashcards on phones: domains in one row to swipe, so the card starts higher */
+@media (max-width:767px){.fcbar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:calc(100% + 32px);margin-inline:-16px;padding:4px 16px} .fcbar .tabs::-webkit-scrollbar{display:none} .fcbar .tab{flex:none;white-space:nowrap}}

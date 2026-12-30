@@ -35,7 +35,7 @@ Existing · [#9](https://github.com/Augustine-debug/capm-practice-room/issues/9)
 *As a candidate, I want to move between questions and flag the ones I am unsure about, so that I can come back to them before time runs out.*
 
 - Previous and Next buttons, and a navigator showing which questions are answered, unanswered and flagged.
-- Flag / Unflag works on every question; flagged questions stand out in the navigator.
+- Flag / Unflag works on every question; flagged questions stand out in the navigator. The current question has a dark ring, and a legend explains each mark.
 - Multiple-response questions ("Select two") accept exactly the number of answers asked for.
 - In exam mode no answer or explanation is shown before submitting.
 
@@ -136,7 +136,7 @@ Existing; wording changed · [#15](https://github.com/Augustine-debug/capm-pract
 
 - Total score (number correct and %) and time used.
 - % correct by domain, ECO task and difficulty.
-- A 70% reference mark, as in the prototype: each domain bar has a line at 70%; the total comes with a verdict, On track (75% and above), Borderline (65–74%) or Needs work (below 65%). The app states that this is a reference mark, not PMI's passing score (which PMI does not publish), so it never says "Pass" or "Fail". The three weakest tasks are listed with a suggestion to practice them.
+- A 70% reference mark, as in the prototype: each domain bar has a line at 70%; the total comes with a verdict, On track (75% and above), Borderline (65–74%) or Needs work (below 65%), with a key to the bar colors. The app states that this is a reference mark, not PMI's passing score (which PMI does not publish), so it never says "Pass" or "Fail". The three weakest tasks are listed with a suggestion to practice them.
 - Each weak task opens a practice set filtered to that task.
 
 ### D2. Review each question
