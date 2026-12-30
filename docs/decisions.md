@@ -8,7 +8,7 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 | D2 | Question bank as a JSON file in the repo | 2026-11-21 |
 | D3 | Only original or openly licensed questions | 2026-11-20 |
 | D4 | Content under CC BY-NC-SA 4.0, code under MIT | 2026-11-21 |
-| D5 | Progress kept in the browser, no accounts | 2026-11-21 |
+| D5 | Progress kept in the browser, no accounts (replaced by D16) | 2026-11-21 |
 | D6 | English interface, explanations in English and Vietnamese | 2026-11-21 |
 | D7 | Host on Vercel, keep the code on GitHub | 2026-11-21 |
 | D8 | Feedback through a Google Form | 2026-11-21 |
@@ -19,6 +19,7 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 | D13 | No separate landing page; the home page is the practice page | 2026-11-22 |
 | D14 | New look in v1.1: teal header band and highlighter yellow, same layout | 2026-12-28 |
 | D15 | Multiple-choice questions only; no drag-and-drop, hot spot or comic strip | 2026-12-29 |
+| D16 | Optional sign-in with Supabase to carry progress between devices | 2026-12-30 |
 
 ---
 
@@ -123,3 +124,12 @@ The main product and technical decisions behind CAPM Practice Room, with the opt
 - **Decision:** dropped. The app keeps single-answer and multiple-response questions.
 - **Why:** they are not needed for this app and would make it heavier.
 - **Trade-off:** candidates cannot practice these formats here. The Exam guide describes them and says which types the app has.
+
+## D16 · Optional sign-in with Supabase to carry progress between devices
+
+- **Context:** progress lives in one browser (D5). Candidates who study on a phone and a computer cannot carry it over (#29).
+- **Options:** export and import a file · sign-in with a database.
+- **Decision:** optional Google sign-in; history, mistakes and flashcard marks are copied to Supabase (Singapore). The browser copy stays the one the app uses. Design: [sync-design.md](sync-design.md).
+- **Why:** it works on its own, while a file has to be moved by hand every time. The app still works in full without an account, or when Supabase cannot be reached. The site stays static on Vercel (D1, D7), and the questions stay in the repo (D2).
+- **Trade-off:** there is now personal data to look after, with a privacy page and account deletion. The free Supabase plan pauses a project with little activity.
+- **Replaces D5** with v1.2.

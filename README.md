@@ -1,6 +1,6 @@
 # CAPM Practice Room
 
-A free web app for practicing for the PMI **CAPM** exam: full 150-question timed mock exams, custom practice by domain and ECO task, review of your mistakes, and a detailed explanation for every answer. No account, no ads.
+A free web app for practicing for the PMI **CAPM** exam: full 150-question timed mock exams, custom practice by domain and ECO task, review of your mistakes, and a detailed explanation for every answer. No account needed, no ads.
 
 **Live app:** https://capm-practice-room.vercel.app
 
@@ -12,7 +12,8 @@ A free web app for practicing for the PMI **CAPM** exam: full 150-question timed
 - **Review mistakes**: retry the questions you got wrong, across all attempts or from one attempt.
 - **Results by domain, task and difficulty**, with a 70% reference mark (PMI does not publish its passing score).
 - **Explanations** for the correct option and for every wrong option, in English with a one-tap switch to Vietnamese.
-- **History and resume**: attempts and unfinished exams are saved in your browser only.
+- **History and resume**: attempts and unfinished exams are saved in your browser.
+- **Your progress on every device (optional)**: sign in with Google to carry your history, mistakes and flashcard progress between devices ([privacy](https://capm-practice-room.vercel.app/privacy.html)).
 - **Light and dark themes**: follows your device by default, or pick System, Light or Dark from the three buttons in the top bar (also during an exam).
 
 The question bank has 396 questions (327 exam-style, 69 definition review), each tagged with its ECO 2023 domain and task.
@@ -33,15 +34,22 @@ Then open http://localhost:8000 in your browser.
 index.html              page shell
 css/style.css           styles
 js/app.js               app logic
+js/sync.js              optional sign-in and progress sync
+js/vendor/              the Supabase library, loaded only for sign-in
+privacy.html            privacy page
 data/questions.json     question bank (one question per line), the source of truth
 data/questions.csv      the same bank as a table to read (generated, do not edit)
 scripts/validate.js     checks the question bank
 scripts/export-csv.js   writes data/questions.csv from the JSON
+supabase/               database tables and access rules, with their test
+tests/                  tests of the sync
 docs/prd.md             product requirements (user stories, acceptance criteria)
 docs/question-schema.md question format, field by field
 docs/user-flow.md       how a candidate moves through the app (diagrams)
+docs/sync-design.md     how sign-in and sync work
+docs/sync-setup.md      setting up Supabase and Google sign-in
 docs/decisions.md       decision log: what was chosen and why
-docs/release-notes-v1.1.md  text for the v1.1 release
+docs/release-notes-v1.x.md  text for each release
 ```
 
 ## Check the question bank before each release
@@ -55,7 +63,7 @@ node scripts/validate.js
 
 The first command refreshes `data/questions.csv`, the readable copy of the bank ([browse it on GitHub](data/questions.csv), or open it in Excel or Google Sheets). The second checks the bank and fails if the CSV is out of date. Both need only [Node.js](https://nodejs.org), no packages; the check ends with `OK: no errors` or a list of what to fix. The same check runs automatically on every pull request that touches the bank (GitHub Actions).
 
-The questions are free to use, share and adapt for non-commercial purposes, with credit, under CC BY-NC-SA 4.0 (see Licences below).
+The questions are free to use, share and adapt for non-commercial purposes, with credit, under CC BY-NC-SA 4.0 (see Licenses below).
 
 ## Hosting
 
@@ -67,9 +75,9 @@ Found a wrong answer, a typo or a bug? Please [open an issue](https://github.com
 
 ## Visit counts
 
-Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data). The public account is `duyduy`; the script tag is in `index.html`, and `countPage()` / `countEvent()` in `js/app.js` send page views (`/`, `/guide`, `/about`, `/cards`) and events (`start-full`, `start-custom`, `start-retry`, `finish-…`). Visits from `localhost` are not counted.
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data). The public account is `duyduy`; the script tag is in `index.html`, and `countPage()` / `countEvent()` in `js/app.js` send page views (`/`, `/guide`, `/about`, `/cards`, `/account`) and events (`start-full`, `start-custom`, `start-retry`, `finish-…`). Visits from `localhost` are not counted.
 
-## Licences
+## Licenses
 
 - **Code**: MIT, see [LICENSE](LICENSE).
 - **Questions and explanations** (`data/questions.json`): CC BY-NC-SA 4.0, see [CONTENT-LICENSE.md](CONTENT-LICENSE.md). Most questions were written for this project; 46 are adapted from two Creative Commons textbooks, credited there and on each question.

@@ -1,6 +1,6 @@
 # PRD: CAPM Practice Room (MVP)
 
-> **Status: Approved** · Version 1.8 · Approved by Duy Nguyễn on 21 November 2026, updated 29 December 2026.
+> **Status: Approved** · Version 1.9 · Approved by Duy Nguyễn on 21 November 2026, updated 30 December 2026.
 > This file is the source of truth for the product requirements. Any change in scope raises the version and gets a line in the [change log](#change-log). Acceptance criteria are tracked in the linked GitHub issues and ticked there when a feature is built and tested.
 
 ## Overview
@@ -35,7 +35,7 @@ Existing · [#9](https://github.com/Augustine-debug/capm-practice-room/issues/9)
 *As a candidate, I want to move between questions and flag the ones I am unsure about, so that I can come back to them before time runs out.*
 
 - Previous and Next buttons, and a navigator showing which questions are answered, unanswered and flagged.
-- Flag / Unflag works on every question; flagged questions stand out in the navigator.
+- Flag / Unflag works on every question; flagged questions stand out in the navigator. The current question has a dark ring, and a legend explains each mark.
 - Multiple-response questions ("Select two") accept exactly the number of answers asked for.
 - In exam mode no answer or explanation is shown before submitting.
 
@@ -136,7 +136,7 @@ Existing; wording changed · [#15](https://github.com/Augustine-debug/capm-pract
 
 - Total score (number correct and %) and time used.
 - % correct by domain, ECO task and difficulty.
-- A 70% reference mark, as in the prototype: each domain bar has a line at 70%; the total comes with a verdict, On track (75% and above), Borderline (65–74%) or Needs work (below 65%). The app states that this is a reference mark, not PMI's passing score (which PMI does not publish), so it never says "Pass" or "Fail". The three weakest tasks are listed with a suggestion to practice them.
+- A 70% reference mark, as in the prototype: each domain bar has a line at 70%; the total comes with a verdict, On track (75% and above), Borderline (65–74%) or Needs work (below 65%), with a key to the bar colors. The app states that this is a reference mark, not PMI's passing score (which PMI does not publish), so it never says "Pass" or "Fail". The three weakest tasks are listed with a suggestion to practice them.
 - Each weak task opens a practice set filtered to that task.
 
 ### D2. Review each question
@@ -196,7 +196,7 @@ New; its own page, separate from About · [#7](https://github.com/Augustine-debu
 
 *As a first-time candidate, I want a short guide to how the CAPM exam works, so that I know what to expect before I start practicing.*
 
-- A separate "Exam guide" page, linked from the navigation and the home page; in English, short, about 5 minutes to read.
+- A separate "Exam guide" page, linked from the navigation (tab "Guide") and the home page; in English, short, about 5 minutes to read.
 - Exam structure: 150 questions (135 scored, 15 unscored pretest questions mixed in at random), 3 hours, a 10-minute break after question 75 with no return to section 1; the tutorial and survey do not count toward the 3 hours.
 - Question types: single and multiple response, drag-and-drop/matching, hot spot, comic strip and animation (online exams have comic strip only); states that the app has multiple choice only.
 - A table of the 4 domains with weights 36/17/20/27% and the matching counts in a 150-question exam (54/26/30/40), with a short list of the ECO 2023 tasks.
@@ -237,6 +237,20 @@ New; moved from v1.1 into the launch release on 22 November · [#25](https://git
 - It can be changed during an exam without leaving it.
 - Text, labels, the timer, the navigator and the charts meet WCAG AA contrast in both themes; usable by keyboard, with readable labels.
 
+### E8. Use my progress on more than one device
+New in v1.2 · [#29](https://github.com/Augustine-debug/capm-practice-room/issues/29) · Design: [sync-design.md](sync-design.md)
+
+*As a learner who studies on a phone and a computer, I want my progress on both, so that I can continue where I left off.*
+
+- Sign-in with Google is optional and never asked for before or during practice; every feature works without it.
+- An Account tab in the navigation opens the sign-in and sync page; the app still opens on Home.
+- After signing in on a second device, the history (last 30 attempts), mistakes list and flashcard marks from the first one appear there. Progress already in the browser is added, not replaced.
+- A deleted attempt disappears from the other devices. If a question or card changed on two devices, the later change wins.
+- Without a connection, practice goes on and changes are sent later.
+- Signing out removes the synced progress from the browser; if something has not been sent yet, the app warns first.
+- The user can delete the account and its data from the Account page. A privacy page says what is stored and where.
+- An unfinished attempt stays on its own device.
+
 ## Non-functional requirements
 
 These apply to every screen and are checked in testing ([#24](https://github.com/Augustine-debug/capm-practice-room/issues/24)).
@@ -247,10 +261,10 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 | Speed | Home page loads in under 3 s on 4G; Lighthouse Performance ≥ 90 | Lighthouse, mobile |
 | Browsers | Latest Chrome, Safari, Edge, Firefox; Safari on iPhone and Chrome on Android | Main flows by hand |
 | Accessibility | Usable by keyboard; text contrast meets WCAG 2.1 AA; every button labelled; Lighthouse Accessibility ≥ 90 | Lighthouse, axe and keyboard testing |
-| Privacy | No accounts, no cookies; progress kept only in the user's browser | Browser developer tools |
+| Privacy | No account needed, no cookies; without sign-in, progress stays in the user's browser. With sign-in, each account reaches only its own data and can be deleted by its owner | Browser developer tools; `supabase/tests/access.sql` |
 | Data quality | `scripts/validate.js` passes before every release: all fields present, valid answers, EN and VI explanations, no duplicate IDs | Run the script (also runs on GitHub) |
 | Maintenance | The question bank is its own JSON file; editing questions needs no change to the interface code | Repo structure review |
-| Hosting | Static site deployed by Vercel (free Hobby plan), code on GitHub; every merge to `main` deploys, every PR gets a preview link; no server, no build step | Live link works |
+| Hosting | Static site deployed by Vercel (free Hobby plan), code on GitHub; every merge to `main` deploys, every PR gets a preview link; no server of our own, no build step. Sign-in and sync use Supabase (free plan) | Live link works |
 | Legal | No PMI logo; disclaimer and CC credits on the About page | Content review |
 
 ## Out of scope and open questions
@@ -259,7 +273,7 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 
 - **v1.1 (December 2026):** new look and seven fixes, see the [release notes](release-notes-v1.1.md).
 - **v1.2:** sharing results on social media ([#28](https://github.com/Augustine-debug/capm-practice-room/issues/28)).
-- **v1.2, not a priority:** using progress on more than one device ([#29](https://github.com/Augustine-debug/capm-practice-room/issues/29)), by exporting and importing history or by signing in. Signing in may mean changing hosting.
+- **v1.2:** using progress on more than one device ([#29](https://github.com/Augustine-debug/capm-practice-room/issues/29)), story E8, with optional sign-in (decision D16). Syncing an unfinished attempt is left out.
 - **Not planned:** offline mode (PWA, [#27](https://github.com/Augustine-debug/capm-practice-room/issues/27)), dropped on 22 November as unnecessary; drag-and-drop (matching), hot spot and comic strip questions ([#26](https://github.com/Augustine-debug/capm-practice-room/issues/26)), dropped on 29 December because they would make the app heavier (decision D15); leaderboards, ads, fees.
 
 **Decisions on the open questions** (all answered, 21 November 2026):
@@ -273,6 +287,7 @@ These apply to every screen and are checked in testing ([#24](https://github.com
 
 | Version | Date | Change | Approved by |
 |---|---|---|---|
+| 1.9 | 30/12/2026 | E8: optional Google sign-in to use progress on more than one device (#29, decision D16); Privacy and Hosting requirements updated | Duy |
 | 1.8 | 29/12/2026 | Drag-and-drop, hot spot and comic strip questions dropped (#26, decision D15); v1.2 = #28, and #29 (not a priority) | Duy |
 | 1.7 | 29/12/2026 | v1.1 is now the new look (decision D14) and seven fixes; A3: the clock follows real time when the app is in the background; #26 and #28 move to a later version; A4: ask before a new attempt replaces an unfinished one | Duy |
 | 1.6 | 22/11/2026 | C1: options on a card are tappable; the back shows your pick and the correct answer (beta feedback: "I tapped C and it chose B") | Duy |

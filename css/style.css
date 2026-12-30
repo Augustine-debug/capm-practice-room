@@ -50,7 +50,7 @@ a.btn.primary,a.btn.primary:visited{color:var(--accent-ink)}
 .topnav :focus-visible,.mast :focus-visible,.bar :focus-visible{outline-color:var(--hl)}
 
 /* masthead */
-.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:28px 38px}
+.mast{clip-path:inset(0 -100vmax 1px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:28px 38px}
 .mast h1{font-size:clamp(33px,4.6vw,47px);line-height:1.08;letter-spacing:-.035em}
 .mast h1 span{color:var(--hl-ink);background:var(--stroke) center/100% 100% no-repeat;padding:.02em .16em .05em;margin:0 -.04em}
 .mast .label{color:var(--on-band)}
@@ -214,12 +214,15 @@ h3.qnum{margin:0;text-transform:uppercase}
 .cell.ans{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cell.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .cell.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-.cell.cur{background:var(--hl);border-color:var(--hl-ink);color:var(--hl-ink);outline:2px solid var(--hl);outline-offset:0}
+.cell.cur{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
 .cell.flag::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--hl);border:2px solid var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:11px;height:11px;border-radius:50%;border:1px solid var(--line-strong);background:var(--sunk);display:inline-block}
 .legend i.a{background:var(--accent);border-color:var(--accent)} .legend i.f{background:var(--hl);border-color:var(--ink)}
+.legend i.c{background:none;border:3px solid var(--ink)} .legend i.r{background:var(--ok-soft);border-color:var(--ok)} .legend i.w{background:var(--bad-soft);border-color:var(--bad)}
+/* key to the bar colors on the results page, same colors as .track */
+.legend.scale{margin:10px 0 8px} .legend i.hi{background:var(--accent);border-color:var(--accent)} .legend i.mid{background:var(--hl);border-color:var(--ink)} .legend i.lo{background:var(--bad);border-color:var(--bad)}
 .railtoggle{display:none}
 /* tablets and narrow windows: without the mode name the bar stays on one line, so it never covers the navigator */
 @media (min-width:481px) and (max-width:1000px){.bar .title{display:none}}
@@ -411,6 +414,10 @@ h3.qnum{margin:0;text-transform:uppercase}
 @media (max-width:374px){.topnav .brand{font-size:17px}}
 /* narrow: name and theme switch on the first line, links on the second */
 @media (max-width:767px){.topnav .themesw{margin-left:auto}.topnav .links{order:3;width:calc(100% + 11px);margin-left:-11px;gap:0}.topnav .links a{padding:6px 11px;font-size:15px}}
+/* five tabs stay on one line */
+@media (min-width:768px) and (max-width:900px){.topnav .links{gap:0}.topnav .links a{padding:8px 9px;font-size:15px}}
+@media (max-width:411px){.topnav .links{width:calc(100% + 12px);margin-inline:-6px;justify-content:space-between}.topnav .links a{padding:6px}}
+@media (max-width:359px){.topnav .links{width:calc(100% + 8px);margin-inline:-4px}.topnav .links a{padding:6px 4px;font-size:14px}}
 /* the related-question page has no title band, so the navigation needs its own space below */
 .topnav:has(+.cardq){padding-bottom:16px}
 /* feedback links (E4) */
@@ -432,7 +439,7 @@ a.report:hover{color:var(--accent)}
 .revtools{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
 .btn.outline{color:var(--accent)}
 .fcbar .tab.on::before{content:"✓ "}
-.startrow{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.startrow{padding-bottom:16px}
 @media (max-width:640px){.homespec{display:none}}
 .filters{border-top:1px solid var(--line);padding-top:10px}
 .filters>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
@@ -477,3 +484,14 @@ a.report:hover{color:var(--accent)}
   .dialog h3{font-size:21px}
 }
 @media (max-height:500px){.rail{padding:12px;gap:8px}.rail .legend{display:none}}
+
+/* ---------- account (#29) ---------- */
+.acct{border:2px solid var(--line);border-radius:var(--r);background:var(--surface);padding:18px 20px;margin:18px 0}
+.acct p{margin:0 0 12px}
+.acct .row{display:flex;gap:10px;flex-wrap:wrap}
+.syncline{font-size:14px;margin:10px 0 0}
+.syncline a,.acct a{color:var(--accent)}
+.btn.google,.btn.google:hover:not([disabled]){background:#fff;border-color:#747775;color:#1f1f1f}
+.btn.google:hover:not([disabled]){background:#f2f2f2}
+/* flashcards on phones: domains in one row to swipe, so the card starts higher */
+@media (max-width:767px){.fcbar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:calc(100% + 32px);margin-inline:-16px;padding:4px 16px} .fcbar .tabs::-webkit-scrollbar{display:none} .fcbar .tab{flex:none;white-space:nowrap}}
