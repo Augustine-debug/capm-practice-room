@@ -31,8 +31,9 @@ const U="http://localhost:8123/";
    // stand in for the trip to Google: the library stores its PKCE verifier, Google returns with ?code=
    await p.evaluate(()=>{localStorage.setItem("cpr.auth-code-verifier",JSON.stringify("v"))});await p.goto(U+"?code="+w);await p.waitForSelector("#acct");await p.waitForFunction(()=>!["busy","off"].includes(Sync.state))};
  const sync=p=>p.evaluate(()=>Sync.now());
- const practice=async(p,right)=>{await p.goto(U+"#/");await p.waitForSelector("#startCustom");await p.evaluate(()=>{const e=document.querySelector("#oCount");e.value=3;e.dispatchEvent(new Event("input",{bubbles:true}))});await p.click("#startCustom");
-   await p.evaluate(right=>{S.ids.forEach(id=>{const b=BANK[id-1];S.ans[id]=right?b.a:(Array.isArray(b.a)?[0]:(b.a+1)%b.o.length)});submit()},right);await p.waitForSelector("#resTitle")};
+ const practice=async(p,right,include)=>{   // include: a question that must be in the set
+   await p.goto(U+"#/");await p.waitForSelector("#startCustom");await p.evaluate(()=>{const e=document.querySelector("#oCount");e.value=3;e.dispatchEvent(new Event("input",{bubbles:true}))});await p.click("#startCustom");
+   await p.evaluate(([right,include])=>{if(include&&!S.ids.includes(include)){S.ids[0]=include;S.perm[include]=BANK[include-1].o.map((_,i)=>i)}S.ids.forEach(id=>{const b=BANK[id-1];S.ans[id]=right?b.a:(Array.isArray(b.a)?[0]:(b.a+1)%b.o.length)});submit()},[right,include]);await p.waitForSelector("#resTitle")};
  // not signed in: nothing extra loaded
  const A=await dev();await practice(A,false);assert.equal(log.length,0);assert.equal(await A.evaluate(()=>!!window.supabase),false);
  const w0=await ls(A,"wrong");assert.equal(w0.length,3);
@@ -40,8 +41,9 @@ const U="http://localhost:8123/";
  assert.equal(Object.keys(db.att[uid.a]).length,1);assert((await ls(A,"backup")).history.length===1);
  assert.equal((await ls(A,"sync")).del.length+Object.keys((await ls(A,"sync")).q).length,0); 
  // second device gets it, answers right, first device follows
- const B=await dev({viewport:{width:360,height:740}});await practice(B,true);await login(B,"a");
- assert.equal((await ls(B,"history")).length,2);assert.deepEqual(await ls(B,"wrong"),w0); 
+ const B=await dev({viewport:{width:360,height:740}});await practice(B,true,w0[2]);await login(B,"a");
+ assert.equal((await ls(B,"history")).length,2);const bIds=(await ls(B,"history"))[0].ids;assert(bIds.includes(w0[2]));
+ assert.deepEqual(await ls(B,"wrong"),w0.filter(id=>!bIds.includes(id)));   // answered right later on B: no longer a mistake 
  assert(await B.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"no sideways scroll");
  await B.goto(U+"#/");await B.click('[data-act="retryAll"]');await B.evaluate(()=>{S.ids.forEach(id=>S.ans[id]=BANK[id-1].a);submit()});await sync(B);
  await A.goto(U+"#/");await sync(A);assert.deepEqual(await ls(A,"wrong"),[]);assert.equal(await A.locator("table.hist tbody tr").count(),3);
