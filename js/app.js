@@ -631,7 +631,7 @@ const themeBtn=(cls="")=>`<div class="themesw ${cls}" role="group" aria-label="T
 function navHTML(cur){
   const a=(href,k,t)=>`<a href="${href}"${cur===k?' aria-current="page"':""}>${t}</a>`;
   return `<nav class="topnav" aria-label="Main"><a class="brand" href="#/">CAPM <span>Practice Room</span></a>
-    <div class="links">${a("#/","home","Home")}${a("#/cards","cards","Flashcards")}${a("#/guide","guide","Exam guide")}${a("#/about","about","About")}${Sync.enabled?a("#/account","account","Account"):""}</div>${themeBtn()}</nav>`;
+    <div class="links">${a("#/","home","Home")}${a("#/cards","cards","Flashcards")}${a("#/guide","guide","Guide")}${a("#/about","about","About")}${Sync.enabled?a("#/account","account","Account"):""}</div>${themeBtn()}</nav>`;
 }
 function footHTML(){
   return `<footer class="foot">

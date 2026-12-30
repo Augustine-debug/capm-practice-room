@@ -196,7 +196,7 @@ New; its own page, separate from About · [#7](https://github.com/Augustine-debu
 
 *As a first-time candidate, I want a short guide to how the CAPM exam works, so that I know what to expect before I start practicing.*
 
-- A separate "Exam guide" page, linked from the navigation and the home page; in English, short, about 5 minutes to read.
+- A separate "Exam guide" page, linked from the navigation (tab "Guide") and the home page; in English, short, about 5 minutes to read.
 - Exam structure: 150 questions (135 scored, 15 unscored pretest questions mixed in at random), 3 hours, a 10-minute break after question 75 with no return to section 1; the tutorial and survey do not count toward the 3 hours.
 - Question types: single and multiple response, drag-and-drop/matching, hot spot, comic strip and animation (online exams have comic strip only); states that the app has multiple choice only.
 - A table of the 4 domains with weights 36/17/20/27% and the matching counts in a 150-question exam (54/26/30/40), with a short list of the ECO 2023 tasks.
