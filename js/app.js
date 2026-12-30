@@ -35,8 +35,11 @@ const BREAK=600;
 
 /* ---------- storage ---------- */
 const store={get(k,f){try{const v=localStorage.getItem("cpr."+k);return v?JSON.parse(v):f}catch(e){return f}},
-  set(k,v){try{localStorage.setItem("cpr."+k,JSON.stringify(v))}catch(e){}},
-  del(k){try{localStorage.removeItem("cpr."+k)}catch(e){}}};
+  put(k,v){try{localStorage.setItem("cpr."+k,JSON.stringify(v))}catch(e){}},
+  drop(k){try{localStorage.removeItem("cpr."+k)}catch(e){}},
+  /* set and del also tell the sync (js/sync.js) what changed; put and drop do not */
+  set(k,v){Sync.track(k,store.get(k,null),v);store.put(k,v)},
+  del(k){Sync.track(k,store.get(k,null),null);store.drop(k)}};
 
 
 /* ---------- helpers ---------- */
@@ -102,13 +105,13 @@ function detailHTML(b,perm){
 }
 
 /* ---------- visit counts (E5): GoatCounter, no cookies, no personal data ----------
-   Page views: /, /guide, /about, /cards. Events: which modes are started and finished.
+   Page views: /, /guide, /about, /cards, /account. Events: which modes are started and finished.
    Counts made before the script has loaded are queued and sent on window load.
    GoatCounter ignores localhost, so local testing is not counted. */
 const gcQueue=[];
 function gc(o){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count(o);else gcQueue.push(o)}catch(e){}}
 window.addEventListener("load",()=>{while(gcQueue.length&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count(gcQueue.shift())});
-const PAGE_TITLES={home:"Home",guide:"Exam guide",about:"About",cards:"Flashcards"};
+const PAGE_TITLES={home:"Home",guide:"Exam guide",about:"About",cards:"Flashcards",account:"Account"};
 let lastCounted="";
 function countPage(){if(!PAGE_TITLES[view]||lastCounted===view)return;lastCounted=view;gc({path:view==="home"?"/":"/"+view,title:PAGE_TITLES[view]})}
 function countEvent(name){gc({path:name,title:name,event:true})}
@@ -182,7 +185,7 @@ function submit(){
   // wrong bank
   const wrong=new Set(store.get("wrong",[]));
   S.ids.forEach(id=>{isRight(id)?wrong.delete(id):wrong.add(id)});
-  store.set("wrong",[...wrong].sort((a,b)=>a-b));
+  store.set("wrong",[...wrong].sort((a,b)=>a-b));Sync.answered(S.ids,isRight);
   const hist=store.get("history",[]);
   S.t=Date.now();
   hist.unshift({t:S.t,mode:S.mode,c:correct,n:total,s:S.elapsed,v:BANK_V,
@@ -221,6 +224,7 @@ function render(){
   if(view==="home")app.innerHTML=navHTML("home")+homeHTML()+footHTML();
   else if(view==="about")app.innerHTML=navHTML("about")+aboutHTML()+footHTML();
   else if(view==="guide")app.innerHTML=navHTML("guide")+guideHTML()+footHTML();
+  else if(view==="account")app.innerHTML=navHTML("account")+accountHTML()+footHTML();
   else if(view==="cards")app.innerHTML=navHTML("cards")+cardsHTML()+footHTML();
   else if(view==="cardq")app.innerHTML=navHTML("cards")+cardQHTML();
   else if(view==="exam")app.innerHTML=examHTML();
@@ -341,7 +345,7 @@ function homeHTML(){
   </div></div>`:""})():""}
   ${confirmOpen&&confirmKind==="clearhist"?`<div class="overlay" data-act="close"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT">
     <h3 id="dlgT">Clear your history?</h3>
-    <p style="margin:0">All ${hist.length} attempt${hist.length===1?"":"s"} will be removed from this browser. This cannot be undone. Your Review mistakes list and flashcard progress are not changed.</p>
+    <p style="margin:0">All ${hist.length} attempt${hist.length===1?"":"s"} will be removed from ${Sync.email?"your account and all your devices":"this browser"}. This cannot be undone. Your Review mistakes list and flashcard progress are not changed.</p>
     <div class="row"><button class="btn" data-act="close">Keep it</button><button class="btn danger" data-act="clearHistYes">Clear history</button></div>
   </div></div>`:""}
   ${SITE.feedbackForm?`<p class="fbline">Found a wrong answer or have an idea? <a href="${esc(SITE.feedbackForm)}" target="_blank" rel="noopener">Share feedback</a> and rate the app from 1 to 5. No email needed.</p>`:""}
@@ -354,8 +358,9 @@ function homeHTML(){
         <td class="h-act">${ok?`<div class="hact"><button class="btn sm primary" data-review="${h.t}">Review</button><button class="btn sm" data-redo="${h.t}">Retake</button>${wrongN?`<button class="btn sm" data-redowrong="${h.t}">Retry ${wrongN} wrong</button>`:""}</div>`
           :`<small class="muted">No details saved</small>`}</td>
         <td class="h-del"><button type="button" class="delhist" data-delhist="${h.t}" aria-label="Delete the attempt from ${when(h.t)}" title="Delete this attempt">${TRASH}</button></td></tr>`}).join("")}
-    </tbody></table>`:`<div class="empty">No attempts yet. Your results will be saved here, in this browser only.</div>`}</div>
-    ${hist.length?`<div class="histfoot"><p class="muted">Your history is saved only in this browser, on this device, and is lost if you clear your browser data.</p><button type="button" class="btn sm" data-act="clearHist">Clear history</button></div>`:""}
+    </tbody></table>`:`<div class="empty">No attempts yet. Your results will be saved here${Sync.email?"":", in this browser only"}.</div>`}</div>
+    ${hist.length?`<div class="histfoot">${Sync.email?`<p class="muted">Your history is saved in this browser and in your account.</p>`:`<p class="muted">Your history is saved only in this browser, on this device, and is lost if you clear your browser data.</p>`}<button type="button" class="btn sm" data-act="clearHist">Clear history</button></div>`:""}
+    ${Sync.enabled?`<p class="syncline"><span class="muted" data-syncline>${syncLine()}</span> <a href="#/account">${Sync.email?"Manage account":"Sign in (optional)"}</a></p>`:""}
     <p class="note">How this app compares with the real exam, and where the questions come from: <a href="#/guide">Exam guide</a> · <a href="#/about">About</a>.</p>
   </section>`;
 }
@@ -532,7 +537,7 @@ function pick(orig){const b=q();if(isLocked(b))return;
     if(i>=0)v.splice(i,1);else{if(v.length>=need(b))v.shift();v.push(orig)}
     if(v.length)S.ans[b.id]=v.sort((x,y)=>x-y);else delete S.ans[b.id]}
   else S.ans[b.id]=orig;
-  if(isLocked(b)&&okAns(S.ans[b.id],b)){const w=store.get("wrong",[]);if(w.includes(b.id))store.set("wrong",w.filter(x=>x!==b.id))}  // answered right with feedback: leaves the mistakes list now
+  if(isLocked(b)&&okAns(S.ans[b.id],b)){const w=store.get("wrong",[]);if(w.includes(b.id))store.set("wrong",w.filter(x=>x!==b.id));Sync.answered([b.id],()=>true)}  // answered right with feedback: leaves the mistakes list now
   save();render()}
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
@@ -580,6 +585,7 @@ document.addEventListener("click",e=>{
     case "home":S=null;go("home");break;
     case "hintClose":store.set("hintClosed",true);render();break;
     case "toCustom":{const c=$("#custom");if(c){c.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("#startCustom")?.focus({preventScroll:true}),400)}break}
+    case "acct":accountAct(t.dataset.do);break;
     case "theme":setTheme(t.dataset.themeV,t.closest(".bar")?"bar":t.closest(".topnav")?"topnav":t.closest(".mast")?"mast":"");break;
     case "redoThis":redo(S);break;
     case "history":S=null;go("home");$(".ledger")?.scrollIntoView();$("#histHead")?.focus({preventScroll:true});break;
@@ -630,7 +636,7 @@ function navHTML(cur){
 function footHTML(){
   return `<footer class="foot">
     <div><a class="btn sm" href="${SITE.kofi}" target="_blank" rel="noopener">☕ Support this project</a></div>
-    <div class="links">${SITE.feedbackForm?`<a href="${esc(SITE.feedbackForm)}" target="_blank" rel="noopener">Share feedback</a>`:""}<a href="#/guide">Exam guide</a><a href="#/about">About</a><a href="${SITE.repo}" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="links">${SITE.feedbackForm?`<a href="${esc(SITE.feedbackForm)}" target="_blank" rel="noopener">Share feedback</a>`:""}<a href="#/guide">Exam guide</a><a href="#/about">About</a>${Sync.enabled?`<a href="#/account">Account</a><a href="privacy.html">Privacy</a>`:""}<a href="${SITE.repo}" target="_blank" rel="noopener">GitHub</a></div>
     <p class="muted ver">v${APP_VERSION} · ${APP_RELEASED} · <a href="${SITE.repo}/releases" target="_blank" rel="noopener">What's new</a></p>
     <p class="muted">CAPM®, PMP®, PMBOK® and PMI® are registered marks of the Project Management Institute, Inc. This free app is not affiliated with or endorsed by PMI and contains no real exam questions.</p>
   </footer>`;
@@ -642,7 +648,7 @@ function aboutHTML(){
   const og=BANK.filter(b=>b.org==="cc"&&/Oguz/.test(b.src)).length,fa=BANK.filter(b=>b.org==="cc"&&/Farag/.test(b.src)).length;
   return `<article class="page">
   <header class="mast"><div><div class="label">About</div><h1>About this app</h1></div></header>
-  <p class="lead">CAPM Practice Room is a free place to practice for the PMI Certified Associate in Project Management (CAPM) exam: timed full mock exams, custom practice, and a detailed explanation for every answer. No account, no ads, no fees.</p>
+  <p class="lead">CAPM Practice Room is a free place to practice for the PMI Certified Associate in Project Management (CAPM) exam: timed full mock exams, custom practice, and a detailed explanation for every answer. No account${Sync.enabled?" needed":""}, no ads, no fees.</p>
 
   <h2>Where the questions come from</h2>
   <p>The bank has <b>${n}</b> questions: ${ex} exam-style questions and ${df} definition questions for reviewing key terms. Every question is tagged with its domain and task from the <b>CAPM Exam Content Outline (ECO) 2023</b>, which this app follows. Question bank last updated: <b>${SITE.bankUpdated}</b>.</p>
@@ -665,7 +671,8 @@ function aboutHTML(){
   <p>CAPM®, PMP®, PMBOK® and PMI® are registered marks of the Project Management Institute, Inc. CAPM Practice Room is an independent, non-commercial project and is not affiliated with, endorsed by or sponsored by PMI. Exam facts follow the CAPM ECO 2023 and the PMI Certification Handbook; check ${ext(SITE.pmi,"PMI's CAPM page")} for the latest rules.</p>
 
   <h2>Your data</h2>
-  <p>There is no account. Your attempts, mistakes and settings are saved only in this browser, on this device. Clearing your browser data deletes them.</p>
+  ${Sync.enabled?`<p>Without an account, your attempts, mistakes and settings are saved only in this browser, on this device, and clearing your browser data deletes them. If you choose to <a href="#/account">sign in</a>, your history, mistakes and flashcard progress are also saved online, so you can use them on other devices. See the <a href="privacy.html">privacy page</a>.</p>`
+    :`<p>There is no account. Your attempts, mistakes and settings are saved only in this browser, on this device. Clearing your browser data deletes them.</p>`}
   <p>To see how many people use the app, page visits are counted with ${ext("https://www.goatcounter.com","GoatCounter")}. It uses no cookies and does not collect personal data; it counts which pages are opened and which modes are started and finished, never your answers or scores.</p>
 
   <h2>Who made this</h2>
@@ -735,6 +742,57 @@ function guideHTML(){
   </article>`;
 }
 
+/* ---------- account (#29): optional sign-in, js/sync.js ---------- */
+const syncHooks={get:store.get,set:store.put,del:store.drop,
+  /* an attempt from the account is drawn like a local one, so check it first */
+  valid:h=>Object.hasOwn(modeName,h.mode)&&[h.t,h.c,h.n,h.s].every(Number.isFinite)
+    &&(h.ids===undefined||Array.isArray(h.ids)&&!!h.perm&&!!h.ans&&h.ids.every(id=>BANK[id-1]&&Array.isArray(h.perm[id])&&h.perm[id].every(i=>i in BANK[id-1].o))),
+  changed(){cardMarks=store.get("cards",{});if(["home","cards","account"].includes(view)&&!confirmOpen)render()},
+  status(){const l=$("[data-syncline]");if(l)l.textContent=syncLine();if(view==="account"&&!acctBusy)drawAccount()}};
+let acctAsk="",acctBusy=false;   // the question open in the account box: "" | "unsent" | "delete" | "failed"
+function syncLine(){
+  if(!Sync.email)return "Want your progress on your other devices too?";
+  return {busy:"Syncing…",ok:"Synced with your account.",offline:"Not synced: your account cannot be reached. Your progress is safe in this browser and will be sent later.",
+    expired:"Not syncing: please sign in again.",conflict:"Not syncing: this browser holds another account's progress."}[Sync.state]||""}
+function accountBox(){
+  const b=(what,label,cls="")=>`<button type="button" class="btn ${cls}" data-act="acct" data-do="${what}">${label}</button>`,me=esc(Sync.email);
+  const google=b("in","Sign in with Google","primary");
+  if(acctBusy)return `<p>Working…</p>`;
+  if(acctAsk==="unsent")return `<p><b>Some of your progress has not reached your account yet.</b> Signing out now removes it from this browser, and it will be lost. Check your connection and try again, or sign out anyway.</p><div class="row">${b("out","Try again","primary")}${b("close","Stay signed in")}${b("outForce","Sign out anyway","danger")}</div>`;
+  if(acctAsk==="delete")return `<p><b>Delete the account ${me}?</b> Everything saved online is deleted at once and cannot be brought back. What should happen to the progress in this browser?</p><div class="row">${b("close","Cancel")}${b("delKeep","Delete account, keep progress here","danger")}${b("delAll","Delete account and progress","danger")}</div>`;
+  if(acctAsk==="failed")return `<p><b>The account could not be deleted.</b> Check your connection, or sign in again, and try once more. Nothing has changed.</p><div class="row">${b("close","OK","primary")}</div>`;
+  if(Sync.state==="conflict")return `<p><b>This browser holds the progress of ${me}.</b> You signed in as ${esc(Sync.otherEmail)}. The two are not mixed. To continue, the progress of ${me} is removed from this browser; anything it has not sent to its account yet is lost.</p><div class="row">${b("other","Continue as "+esc(Sync.otherEmail),"danger")}${b("otherNo","Cancel","primary")}</div>`;
+  if(!Sync.email)return `${Sync.note?`<p><b>${esc(Sync.note)}</b></p>`:""}${Sync.state==="busy"?"<p>Connecting…</p>":`<p>You are not signed in. Your progress is saved in this browser only.</p><div class="row">${google}</div>`}`;
+  return `<p>Signed in as <b>${me}</b>.<br><span class="muted" data-syncline>${syncLine()}</span></p>${Sync.note?`<p><b>${esc(Sync.note)}</b></p>`:""}
+    <div class="row">${Sync.state==="expired"?google:b("now","Sync now")}${b("out","Sign out")}${b("del","Delete my account")}</div>`;
+}
+function drawAccount(){const x=$("#acct");if(!x)return;const had=x.contains(document.activeElement);x.innerHTML=accountBox();if(had)x.focus()}
+async function accountAct(what){
+  const work=async f=>{acctAsk="";acctBusy=true;drawAccount();let r;try{r=await f()}finally{acctBusy=false}return r};
+  if(what==="in")await Sync.signIn();
+  else if(what==="now")Sync.now();
+  else if(what==="out"){if(await work(()=>Sync.signOut())===false)acctAsk="unsent"}
+  else if(what==="outForce")await work(()=>Sync.signOut(true));
+  else if(what==="del")acctAsk="delete";
+  else if(what==="delKeep"||what==="delAll"){if(await work(()=>Sync.deleteAccount(what==="delKeep"))===false)acctAsk="failed"}
+  else if(what==="other")await work(()=>Sync.useOther());
+  else if(what==="otherNo")await work(()=>Sync.cancelOther());
+  else acctAsk="";
+  drawAccount();
+}
+function accountHTML(){return `<article class="page">
+  <header class="mast"><div><div class="label">Account</div><h1>Your progress on every device</h1></div></header>
+  <p class="lead">Signing in is optional. Every part of the app works without it.</p>
+  <section id="acct" class="acct" tabindex="-1" aria-live="polite" aria-label="Account status">${accountBox()}</section>
+  <h2>What signing in does</h2>
+  <ul>
+    <li>Your <b>history, mistakes list and flashcard progress</b> are saved online and appear on each device where you sign in. Progress already in this browser is added to your account.</li>
+    <li>An <b>unfinished attempt stays on the device</b> where you started it, and so do your theme and language.</li>
+    <li><b>Signing out</b> removes your progress from this browser, so it is safe on a shared computer. An unfinished attempt is not removed. Your account keeps the rest.</li>
+  </ul>
+  <p>What is stored, where, and how to delete it: <a href="privacy.html">privacy page</a>.</p>
+  </article>`}
+
 /* ---------- flashcards (C1–C3): the definition questions as cards; progress kept in this browser ---------- */
 const FC={ids:[],idx:0,flipped:false,pick:null,domains:[1,2,3,4],againOnly:false};
 let cardMarks=store.get("cards",{});   // id -> "know" | "again"
@@ -747,7 +805,8 @@ function fcAct(a,arg){
   else if(a==="flip"){FC.flipped=!FC.flipped;if(!FC.flipped)FC.pick=null}
   else if(a==="next"){if(FC.idx<FC.ids.length-1){FC.idx++;FC.flipped=false}}
   else if(a==="prev"){if(FC.idx>0){FC.idx--;FC.flipped=false}}
-  else if(a==="know"||a==="again"){const b=fcCard();cardMarks[b.id]=a;store.set("cards",cardMarks);
+  else if(a==="know"||a==="again"){const b=fcCard();cardMarks=store.get("cards",{});cardMarks[b.id]=a;store.set("cards",cardMarks);  // read again: another tab may have added marks
+
     if(FC.idx<FC.ids.length-1){FC.idx++;FC.flipped=false}}
   else if(a==="shuffle")fcBuild();
   else if(a==="againOnly"){FC.againOnly=!FC.againOnly;fcBuild()}
@@ -814,7 +873,7 @@ function routeFromHash(){
   const h=location.hash.replace(/^#\/?/,"");
   if(view==="exam"||view==="result")return;
   if(view==="cardq")return;
-  view=h==="about"?"about":h==="guide"?"guide":h==="cards"?"cards":"home";
+  view=h==="about"?"about":h==="guide"?"guide":h==="cards"?"cards":h==="account"&&Sync.enabled?"account":"home";
   if(view==="cards"&&!FC.ids.length)fcBuild();
 }
 window.addEventListener("hashchange",()=>{if(view==="exam")return;confirmOpen=false;
@@ -836,6 +895,7 @@ async function loadBank(){
       src:x.source.text,org:x.source.type,mode:x.mode,rel:x.related||0}});
     const byCtx={};BANK.forEach(b=>{if(b.ctx){(byCtx[b.ctx]=byCtx[b.ctx]||[]).push(b.id)}});
     GROUP={};Object.values(byCtx).forEach(g=>{if(g.length>1)g.forEach(id=>GROUP[id]=Math.min(...g))});
+    if(Sync.start(syncHooks))location.hash="#/account";   // back from Google: show how it went
     routeFromHash();render();
   }catch(err){
     app.innerHTML=`<div class="empty"><b>Could not load the questions.</b><br>If you opened index.html straight from your disk, run a local web server instead (see the README). <small class="muted">${esc(err.message)}</small></div>`;

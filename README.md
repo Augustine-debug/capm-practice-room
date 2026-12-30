@@ -33,13 +33,20 @@ Then open http://localhost:8000 in your browser.
 index.html              page shell
 css/style.css           styles
 js/app.js               app logic
+js/sync.js              optional sign-in and progress sync (not on the live site yet)
+js/vendor/              the Supabase library, loaded only for sign-in
+privacy.html            privacy page
 data/questions.json     question bank (one question per line), the source of truth
 data/questions.csv      the same bank as a table to read (generated, do not edit)
 scripts/validate.js     checks the question bank
 scripts/export-csv.js   writes data/questions.csv from the JSON
+supabase/               database tables and access rules, with their test
+tests/                  tests of the sync
 docs/prd.md             product requirements (user stories, acceptance criteria)
 docs/question-schema.md question format, field by field
 docs/user-flow.md       how a candidate moves through the app (diagrams)
+docs/sync-design.md     how sign-in and sync work
+docs/sync-setup.md      setting up Supabase and Google sign-in
 docs/decisions.md       decision log: what was chosen and why
 docs/release-notes-v1.1.md  text for the v1.1 release
 ```
