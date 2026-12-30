@@ -1,6 +1,6 @@
 # CAPM Practice Room
 
-A free web app for practicing for the PMI **CAPM** exam: full 150-question timed mock exams, custom practice by domain and ECO task, review of your mistakes, and a detailed explanation for every answer. No account, no ads.
+A free web app for practicing for the PMI **CAPM** exam: full 150-question timed mock exams, custom practice by domain and ECO task, review of your mistakes, and a detailed explanation for every answer. No account needed, no ads.
 
 **Live app:** https://capm-practice-room.vercel.app
 
@@ -12,7 +12,8 @@ A free web app for practicing for the PMI **CAPM** exam: full 150-question timed
 - **Review mistakes**: retry the questions you got wrong, across all attempts or from one attempt.
 - **Results by domain, task and difficulty**, with a 70% reference mark (PMI does not publish its passing score).
 - **Explanations** for the correct option and for every wrong option, in English with a one-tap switch to Vietnamese.
-- **History and resume**: attempts and unfinished exams are saved in your browser only.
+- **History and resume**: attempts and unfinished exams are saved in your browser.
+- **Your progress on every device (optional)**: sign in with Google to carry your history, mistakes and flashcard progress between devices ([privacy](https://capm-practice-room.vercel.app/privacy.html)).
 - **Light and dark themes**: follows your device by default, or pick System, Light or Dark from the three buttons in the top bar (also during an exam).
 
 The question bank has 396 questions (327 exam-style, 69 definition review), each tagged with its ECO 2023 domain and task.
@@ -33,7 +34,7 @@ Then open http://localhost:8000 in your browser.
 index.html              page shell
 css/style.css           styles
 js/app.js               app logic
-js/sync.js              optional sign-in and progress sync (not on the live site yet)
+js/sync.js              optional sign-in and progress sync
 js/vendor/              the Supabase library, loaded only for sign-in
 privacy.html            privacy page
 data/questions.json     question bank (one question per line), the source of truth
@@ -48,7 +49,7 @@ docs/user-flow.md       how a candidate moves through the app (diagrams)
 docs/sync-design.md     how sign-in and sync work
 docs/sync-setup.md      setting up Supabase and Google sign-in
 docs/decisions.md       decision log: what was chosen and why
-docs/release-notes-v1.1.md  text for the v1.1 release
+docs/release-notes-v1.x.md  text for each release
 ```
 
 ## Check the question bank before each release
@@ -74,7 +75,7 @@ Found a wrong answer, a typo or a bug? Please [open an issue](https://github.com
 
 ## Visit counts
 
-Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data). The public account is `duyduy`; the script tag is in `index.html`, and `countPage()` / `countEvent()` in `js/app.js` send page views (`/`, `/guide`, `/about`, `/cards`) and events (`start-full`, `start-custom`, `start-retry`, `finish-…`). Visits from `localhost` are not counted.
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data). The public account is `duyduy`; the script tag is in `index.html`, and `countPage()` / `countEvent()` in `js/app.js` send page views (`/`, `/guide`, `/about`, `/cards`, `/account`) and events (`start-full`, `start-custom`, `start-retry`, `finish-…`). Visits from `localhost` are not counted.
 
 ## Licences
 

@@ -1,6 +1,6 @@
 # Design: progress on more than one device (v1.2, #29)
 
-**Status: approved by Duy on 30 December 2026 (decision D16), built, not released.** Sign-in shows on preview links and `localhost`, which use a test project. It is hidden on the live site until the release steps in [sync-setup.md](sync-setup.md) are done.
+**Status: approved by Duy on 30 December 2026 (decision D16), built for v1.2.** Preview links and `localhost` use a test project; the live site uses its own. Setup and release steps: [sync-setup.md](sync-setup.md).
 
 ## In short
 
@@ -66,7 +66,7 @@ The publishable key will be visible in the page source. That is normal: it grant
 
 Google passes on the email address, name and picture link, and Supabase stores them with the account; the app only shows the email. New page `privacy.html` (a real address, which Google asks for): what is stored, where, why, and how to delete it.
 
-The text inside the app follows whether sign-in is on. The rest changes at release: see the last step of [sync-setup.md](sync-setup.md).
+The README, home page, About page and PRD were updated with v1.2.
 
 ## Risks
 
@@ -89,4 +89,4 @@ The text inside the app follows whether sign-in is on. The rest changes at relea
 - `node --test tests/sync.test.js`: the merge rules (also runs on GitHub).
 - `tests/sync.e2e.js`: two browsers, offline, expired sign-in, two accounts, sign-out and deletion, against a stand-in for Supabase.
 - `supabase/tests/access.sql`: who can reach what in the database.
-- Still to do: real Google sign-in on a phone and a computer.
+- Real Google sign-in on preview links, 30 December 2026: an attempt made on a computer was sent to the account and fetched by a phone.

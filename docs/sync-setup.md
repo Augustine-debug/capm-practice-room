@@ -1,11 +1,11 @@
 # Setting up sign-in (Supabase and Google)
 
-Design: [sync-design.md](sync-design.md). Do part A now to try sign-in on preview links; do part B at release. Menu names in the two consoles may change a little.
+Design: [sync-design.md](sync-design.md). Part A is for preview links, part B for the live site. Menu names in the two consoles may change a little.
 
 | | Test project | Live project |
 |---|---|---|
 | Used by | Preview links, `localhost` | capm-practice-room.vercel.app |
-| Supabase project | `capm-practice-room-dev` (`cfxsdwutfjdcyyajuwus`), database ready | Not created yet: an unused free project gets paused |
+| Supabase project | `capm-practice-room-dev` (`cfxsdwutfjdcyyajuwus`), database ready | `capm-practice-room` (`bxnnvibjhispwmlmijac`), database ready |
 
 ## A. Test project
 
@@ -28,10 +28,17 @@ Design: [sync-design.md](sync-design.md). Do part A now to try sign-in on previe
 
 **3. Try it** on the preview link, on a phone and a computer: sign in on both, finish a short practice on one, and open Home on the other.
 
-## B. Release
+## B. Live project
 
-1. Create the Supabase project `capm-practice-room` in Singapore and run the files in `supabase/migrations` in order, then `supabase/tests/access.sql`.
-2. Repeat part A for it with its own Google OAuth client. Site URL and redirect URL: `https://capm-practice-room.vercel.app/`.
-3. In Google Cloud, set the home page and `https://capm-practice-room.vercel.app/privacy.html` as the privacy policy, then **publish** the app so that anyone can sign in.
-4. Put the project's URL and publishable key in `LIVE` in `js/sync.js`.
-5. Change the texts that say progress is only in the browser: `index.html` (the "Where is my progress saved?" answer and "history saved in your browser"), `README.md`, `llms.txt`, and in the PRD the Privacy and Hosting rows. "No sign-up" becomes "No sign-up needed". Add `privacy.html` to `sitemap.xml`.
+**Do this before merging the release:** once merged, the live site shows the Sign in button.
+
+1. **Google Cloud > Clients**: create a second OAuth client, type **Web application**, with the redirect URI
+   `https://bxnnvibjhispwmlmijac.supabase.co/auth/v1/callback`
+2. **Supabase**, [live project](https://supabase.com/dashboard/project/bxnnvibjhispwmlmijac): turn **Google** on with this client's ID and secret, and turn **Email** off.
+3. **URL Configuration**: Site URL `https://capm-practice-room.vercel.app/`, and the same address under Redirect URLs. Nothing else.
+4. Merge, and check that `https://capm-practice-room.vercel.app/privacy.html` opens.
+5. **Google Cloud > Branding**: home page `https://capm-practice-room.vercel.app/`, privacy policy `https://capm-practice-room.vercel.app/privacy.html`.
+6. **Google Cloud > Audience**: **Publish app**. Until then only test users can sign in.
+7. Sign in on the live site with an account that is not a test user.
+
+If the database is ever rebuilt: run the files in `supabase/migrations` in order, then `supabase/tests/access.sql`.

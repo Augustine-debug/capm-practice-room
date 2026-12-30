@@ -74,8 +74,9 @@ const SyncCore={
 /* ---------- 2. sign-in and sending ---------- */
 const Sync=(()=>{
   /* The publishable key is meant to be public: the database rules decide what each person can reach.
-     The live site has no project yet, so sign-in is hidden there until the release (docs/sync-design.md). */
-  const DEV={url:"https://cfxsdwutfjdcyyajuwus.supabase.co",key:"sb_publishable_4FVSiTDlcp_3-y-pkdMoaQ_kmTehhoI"},LIVE=null;
+     Preview links and localhost use a separate test project (docs/sync-setup.md). */
+  const DEV={url:"https://cfxsdwutfjdcyyajuwus.supabase.co",key:"sb_publishable_4FVSiTDlcp_3-y-pkdMoaQ_kmTehhoI"},
+    LIVE={url:"https://bxnnvibjhispwmlmijac.supabase.co",key:"sb_publishable_PVKFUp2R7x0rTYsueEjoOg_6V445GVi"};
   const host=typeof location==="undefined"?"":location.hostname;
   const cfg=host==="capm-practice-room.vercel.app"?LIVE:host==="localhost"||host==="127.0.0.1"||/^capm-practice-room-.*\.vercel\.app$/.test(host)?DEV:null;
   const LIB="js/vendor/supabase-2.121.0.js",KEYS=["history","wrong","cards"],EMPTY={history:[],wrong:[],cards:{}};

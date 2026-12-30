@@ -34,7 +34,7 @@ begin
   assert ok, 'a time in the future is brought back to now';
 
   ok := false;
-  begin insert into public.attempts (t, data) values (99, jsonb_build_object('x', repeat('a', 30000)));
+  begin insert into public.attempts (t, data) values (99, jsonb_build_object('x', repeat('a', 70000)));
   exception when check_violation then ok := true; end;
   assert ok, 'an oversized attempt is refused';
   ok := false;

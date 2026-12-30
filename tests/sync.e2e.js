@@ -79,9 +79,11 @@ const U="http://localhost:8123/";
  await B.goto(U+"?error=access_denied&error_description=x#error=access_denied");await B.waitForSelector("#acct");assert((await B.textContent("#acct")).includes("not completed"));
  await B.evaluate(()=>localStorage.setItem("cpr.auth-code-verifier",'"v"'));await B.goto(U+"?code=bad");await B.waitForFunction(()=>document.querySelector("#acct")?.textContent.includes("not completed"));assert(!B.url().includes("code="));
  console.log("ok failed sign-in");
- // live site: no trace of sign-in
+ // the live address uses the live project, not the test one
  const C=await br.newContext();await C.route("https://capm-practice-room.vercel.app/**",async r=>{const x=await fetch(U+new URL(r.request().url()).pathname);r.fulfill({status:x.status,headers:{"content-type":x.headers.get("content-type")},body:Buffer.from(await x.arrayBuffer())})});await C.route(/fonts\.|goatcounter|gc\.zgo/,r=>r.abort());
- const L=await C.newPage();await L.goto("https://capm-practice-room.vercel.app/#/account");await L.waitForSelector(".modes");assert.equal(await L.locator('[href="#/account"],[href="privacy.html"]').count(),0);
- console.log("ok hidden on the live site");
+ let asked="";await C.route(/supabase\.co/,r=>{asked=r.request().url();return r.fulfill({status:200,body:"stop"})});
+ const L=await C.newPage();await L.goto("https://capm-practice-room.vercel.app/#/account");await L.click('[data-do="in"]');await L.waitForURL(/supabase\.co/);
+ const au=new URL(asked);assert.equal(au.host,"bxnnvibjhispwmlmijac.supabase.co");assert.equal(au.searchParams.get("provider"),"google");assert.equal(au.searchParams.get("redirect_to"),"https://capm-practice-room.vercel.app/");assert(au.searchParams.get("code_challenge"));
+ console.log("ok live site uses the live project");
  const P=await dev({viewport:{width:360,height:740}});await P.goto(U+"privacy.html"); 
  assert.deepEqual(errs,[]);await br.close()})().catch(e=>{console.error(e);process.exit(1)});

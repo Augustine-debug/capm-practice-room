@@ -15,7 +15,7 @@ const need=b=>multi(b)?b.a.length:1;
 const okAns=(v,b)=>v!==undefined&&(multi(b)?Array.isArray(v)&&v.length===b.a.length&&v.every(i=>b.a.includes(i)):v===b.a);
 const isAns=(b,i)=>multi(b)?b.a.includes(i):i===b.a;
 const picked=(v,i)=>Array.isArray(v)?v.includes(i):v===i;
-const APP_VERSION="1.1", APP_RELEASED="December 2026";   // shown in the footer; bump with each GitHub release
+const APP_VERSION="1.2", APP_RELEASED="December 2026";   // shown in the footer; bump with each GitHub release
 const BANK_V=1;   // question-bank version, stored with each attempt
 const MOCK_N={1:54,2:26,3:30,4:40}; // full mock: 150 questions drawn by ECO domain weight
 /* questions that share one set of facts (same "context") form a group: they are drawn together and kept side by side */
@@ -267,7 +267,7 @@ function homeHTML(){
   return `
   <header class="mast">
     <div><div class="label">CAPM · Exam Content Outline 2023</div><h1>Practice for the <span>CAPM</span> exam</h1>
-      <p class="trust"><span>Free</span><span>No sign-up</span><span>${BANK.length} questions with full explanations</span><span>Follows the CAPM ECO 2023</span></p></div>
+      <p class="trust"><span>Free</span><span>No sign-up needed</span><span>${BANK.length} questions with full explanations</span><span>Follows the CAPM ECO 2023</span></p></div>
     <div class="spec homespec"><div><b>150</b><small>questions</small></div><div><b>180′</b><small>minutes</small></div><div><b>72″</b><small>per question</small></div><div><b>135</b><small>scored</small></div><div><b>10′</b><small>break after Q75</small></div></div>
   </header>
   ${saved&&!saved.done?`<div class="resume"><div><b>You have an attempt in progress.</b> <span class="muted">${modeName[saved.mode]} · ${Object.keys(saved.ans).length}/${saved.ids.length} answered · ${fmt(saved.elapsed)}</span></div>
